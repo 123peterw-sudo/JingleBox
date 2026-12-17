@@ -1,10 +1,11 @@
-const CACHE_NAME = 'bocholt-jingleboard-v2';
+const CACHE_NAME = 'bocholt-jingleboard-v3';
 
 const BESTANDEN = [
     './',
     './index.html',
     './manifest.json',
-    './icon.png'
+    './icon.png',
+    './icon-192.png'
 ];
 
 // INSTALLATIE
@@ -34,24 +35,24 @@ self.addEventListener('activate', event => {
 
 // OFFLINE WERKING
 self.addEventListener('fetch', event => {
-
     if (event.request.method !== 'GET') return;
 
     const url = new URL(event.request.url);
 
-    // Alleen bestanden van deze website behandelen
     if (url.origin !== self.location.origin) return;
 
-    // HTML: eerst netwerk, daarna cache
+    // HTML: netwerk eerst, cache als reserve
     if (event.request.mode === 'navigate') {
         event.respondWith(
             fetch(event.request).then(response => {
                 if (response.ok) {
                     const kopie = response.clone();
 
-                    caches.open(CACHE_NAME).then(cache => {
-                        cache.put(event.request, kopie);
-                    });
+                    event.waitUntil(
+                        caches.open(CACHE_NAME).then(cache =>
+                            cache.put(event.request, kopie)
+                        )
+                    );
                 }
 
                 return response;
@@ -61,6 +62,13 @@ self.addEventListener('fetch', event => {
                 )
             )
         );
-
         return;
     }
+
+    // Overige bestanden: cache eerst
+    event.respondWith(
+        caches.match(event.request).then(response =>
+            response || fetch(event.request)
+        )
+    );
+});
