@@ -18,3 +18,5 @@ header{display:flex;flex-direction:column;gap:6px;align-items:center}.header-con
 
 #match .ceremony-item button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #match .ceremony-item button[aria-disabled='true']{opacity:.65}
+
+.ceremony-upload{margin-top:24px;border-top:1px solid #64748b;padding-top:12px}.ceremony-upload-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ceremony-upload-grid .pick-files{font-size:clamp(10px,2.4vw,14px);padding:9px 3px;text-align:center;min-width:0;white-space:normal}
