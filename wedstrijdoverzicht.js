@@ -1,59 +1,43 @@
-$('importPlayersTxt').onchange=async e=>{
- const file=e.target.files?.[0];e.target.value='';if(!file)return;
+function exportTeamTxt(side){
+ const team=state[side+'Name'];
+ const lines=['SPELERSLIJST - SEZOENS ACHILLES BOCHOLT','PLOEG: '+team,'Export: '+new Date().toLocaleString('nl-BE'),'Rugnummer\tVoornaam\tAchternaam'];
+ const sorted=[...state.players[side]].sort((a,b)=>Number(a.number)-Number(b.number));
+ for(const p of sorted){const words=String(p.name||'').trim().split(/\s+/);const first=words.shift()||'';lines.push([p.number,first,words.join(' ')].map(x=>String(x).replace(/[\t\r\n]+/g,' ')).join('\t'))}
+ if(!sorted.length)lines.push('(geen spelers)');
+ const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ const safe=team.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,60)||side;
+ a.href=url;a.download='spelerslijst_'+safe+'_'+new Date().toISOString().slice(0,10)+'.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+async function importTeamTxt(side,file){
+ if(!file)return;
  try{
   if(file.size>1024*1024)throw Error('Bestand is groter dan 1 MB.');
-  const text=(await file.text()).replace(/^\uFEFF/,'');
-  const lines=text.split(/\r?\n/);
-  if(!lines[0]?.trim().startsWith('SPELERSLIJSTEN - SEZOENS ACHILLES BOCHOLT'))throw Error('Geen geldig spelerslijstenbestand.');
-  const parsed={home:[],away:[]},names={home:'',away:''};let side=null,header=false;
-  for(const raw of lines.slice(1)){
-   const line=raw.trim();if(!line)continue;
-   if(line.startsWith('Export:'))continue;
-   if(line.startsWith('PLOEG: ')){
-    side=names.home===''?'home':names.away===''?'away':null;
-    if(!side)throw Error('Het bestand bevat meer dan twee ploegen.');
-    names[side]=line.slice(7).trim();if(!names[side])throw Error('Ploegnaam ontbreekt.');header=false;continue;
-   }
-   if(line==='Rugnummer\tVoornaam\tAchternaam'){if(!side)throw Error('Ploeg ontbreekt.');header=true;continue}
-   if(line==='(geen spelers)'){if(!side||!header)throw Error('Ongeldige lege lijst.');continue}
-   if(!side||!header)throw Error('Onverwachte inhoud in het bestand.');
-   const parts=raw.split('\t');if(parts.length!==3)throw Error('Ongeldige spelerregel: '+line);
+  const lines=(await file.text()).replace(/^\uFEFF/,'').split(/\r?\n/);
+  if(lines.shift()?.trim()!=='SPELERSLIJST - SEZOENS ACHILLES BOCHOLT')throw Error('Ongeldig spelerslijstbestand.');
+  const teamLine=lines.shift()?.trim()||'';
+  if(!teamLine.startsWith('PLOEG: '))throw Error('Ploegnaam ontbreekt.');
+  const team=teamLine.slice(7).trim();if(!team)throw Error('Ploegnaam ontbreekt.');
+  if(!lines.shift()?.startsWith('Export: '))throw Error('Exportregel ontbreekt.');
+  if(lines.shift()?.trim()!=='Rugnummer\tVoornaam\tAchternaam')throw Error('Kolomtitels ontbreken.');
+  const players=[];
+  for(const raw of lines){if(!raw.trim()||raw.trim()==='(geen spelers)')continue;
+   const parts=raw.split('\t');if(parts.length!==3)throw Error('Ongeldige spelerregel.');
    const [number,first,last]=parts.map(x=>x.trim());
-   if(!/^\d{1,3}$/.test(number)||Number(number)>999||!first||!last)throw Error('Ongeldig rugnummer of naam: '+line);
-   if(parsed[side].some(p=>Number(p.number)===Number(number)))throw Error('Dubbel rugnummer bij '+names[side]+': '+number);
-   if(parsed[side].length>=100)throw Error('Maximaal 100 spelers per ploeg.');
+   if(!/^\d+$/.test(number)||Number(number)<1||Number(number)>100||!first)throw Error('Ongeldig rugnummer of naam.');
+   if(players.some(p=>Number(p.number)===Number(number)))throw Error('Dubbel rugnummer: '+number);
    const old=state.players[side].find(p=>Number(p.number)===Number(number));
-   parsed[side].push({id:old?.id??(Date.now()+'-'+Math.random()),number,name:first+' '+last});
+   players.push({id:old?.id??(Date.now()+'-'+Math.random()),number,name:[first,last].filter(Boolean).join(' ')});
+   if(players.length>100)throw Error('Meer dan 100 spelers.');
   }
-  if(!names.home||!names.away)throw Error('Beide ploegen moeten aanwezig zijn.');
-  if(!confirm('Beide spelerslijsten vervangen door '+parsed.home.length+' en '+parsed.away.length+' spelers uit '+file.name+'? Bestaande scores en doelpunten blijven behouden.'))return;
-  state.homeName=names.home;state.awayName=names.away;
-  state.players.home=parsed.home.sort((a,b)=>Number(a.number)-Number(b.number));
-  state.players.away=parsed.away.sort((a,b)=>Number(a.number)-Number(b.number));
-  render();alert('Spelerslijsten geïmporteerd en lokaal opgeslagen.');
- }catch(err){alert('Importeren mislukt: '+err.message)}
-};
-$('exportPlayersTxt').onclick=()=>{
- const lines=['SPELERSLIJSTEN - SEZOENS ACHILLES BOCHOLT','Export: '+new Date().toLocaleString('nl-BE'),''];
- for(const side of ['home','away']){
-  lines.push('PLOEG: '+state[side+'Name']);
-  lines.push('Rugnummer\tVoornaam\tAchternaam');
-  const sorted=[...state.players[side]].sort((a,b)=>Number(a.number)-Number(b.number)||String(a.name).localeCompare(String(b.name),'nl-BE'));
-  for(const player of sorted){
-   const words=String(player.name||'').trim().split(/\s+/);
-   const first=words.shift()||'';
-   lines.push([String(player.number),first,words.join(' ')].map(x=>x.replace(/[\t\r\n]+/g,' ')).join('\t'));
-  }
-  if(!sorted.length)lines.push('(geen spelers)');
-  lines.push('');
- }
- const text='\uFEFF'+lines.join('\r\n');
- const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
- const url=URL.createObjectURL(blob);
- const link=document.createElement('a');link.href=url;
- link.download='spelerslijsten_'+new Date().toISOString().slice(0,10)+'.txt';
- document.body.append(link);link.click();link.remove();
- setTimeout(()=>URL.revokeObjectURL(url),60000);
-};
+  if(!confirm('De spelerslijst van '+state[side+'Name']+' vervangen door '+players.length+' spelers van '+team+'? Scores en doelpunten blijven behouden.'))return;
+  state[side+'Name']=team;state.players[side]=players.sort((a,b)=>Number(a.number)-Number(b.number));render();
+  alert('Spelerslijst van '+team+' geïmporteerd.');
+ }catch(err){alert('Import mislukt: '+err.message)}
+}
+for(const [side,cap] of [['home','Home'],['away','Away']]){
+ $('export'+cap+'Txt').onclick=()=>exportTeamTxt(side);
+ $('import'+cap+'Txt').onchange=async e=>{const file=e.target.files?.[0];e.target.value='';await importTeamTxt(side,file)};
+}
 $('undo').onclick=()=>{const g=state.goals.pop();if(g){state[g.side]=Math.max(0,state[g.side]-1);render()}};
 $('reset').onclick=()=>{if(confirm('Nieuwe wedstrijd starten? Scores, doelpunten en rode muziekmarkeringen worden gewist. Spelers en muziekbestanden blijven behouden.')){state.home=0;state.away=0;state.goals=[];usedJingles.clear();usedPause.clear();usedStico.clear();usedLoops.clear();saveUsed();render();drawAudio();drawPause();drawStico();drawLoops()}};
