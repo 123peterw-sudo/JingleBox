@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f172a"><link rel="manifest" href="manifest.json"><title>SEZOENS ACHILLES BOCHOLT</title>
-<link rel="stylesheet" href="styles.css?v=20261217-1430"></head><body>
-<header><h1>SEZOENS ACHILLES BOCHOLT</h1><button id="refresh" title="Vernieuwen" aria-label="Vernieuwen">↻</button><small id="versionStamp">17/12/26 14:30</small><button id="settingsToggle">⚙ Instellingen</button><button id="wake" class="green">Scherm</button></header>
+<link rel="stylesheet" href="styles.css?v=20261217-1433"></head><body>
+<header><h1>SEZOENS ACHILLES BOCHOLT</h1><div class="header-controls"><button id="refresh" title="Vernieuwen" aria-label="Vernieuwen">↻</button><button id="settingsToggle">⚙ Instellingen</button><button id="wake" class="green">Scherm</button></div><small id="versionStamp">17/12/26 14:33</small></header>
 <div class="panel score"><button class="warn" id="fade">Fade-out</button><div><small id="homeLabel">Achilles</small><strong id="homeScore">0</strong></div><span>:</span><div><small id="awayLabel">Tegenstander</small><strong id="awayScore">0</strong></div><button class="danger" id="stop">STOP</button></div>
 <section id="settings" class="panel" hidden><h2>Instellingen</h2><div class="row"><label>Thuisploeg <input id="homeName" type="text"></label><label>Uitploeg <input id="awayName" type="text"></label></div><div class="row"><label>Fade-out (seconden) <input id="fadeSeconds" type="range" min="0" max="10" step="0.5" value="1"><output id="fadeValue">1</output></label><label>Volume <input id="volume" type="range" min="0" max="100" value="100"><output id="volumeValue">100%</output></label></div><p class="note">Jingles en spelers kun je hieronder toevoegen. Scores en spelers worden lokaal op dit toestel bewaard. Muziek wordt lokaal op dit toestel opgeslagen met IndexedDB. Wis geen websitegegevens als je de muziek wilt behouden.</p><button id="reset" class="danger">Nieuwe wedstrijd (scores en gespeelde muziek resetten)</button></section>
 <nav><button data-tab="jingles" class="active">Jingles</button><button data-tab="pause">Pauze</button><button data-tab="stico">Stico Girls</button><button data-tab="loops">Loops</button><button data-tab="match">Spelers & goals</button><button data-tab="overview">Wedstrijdoverzicht</button></nav>
@@ -13,14 +13,14 @@
 <section id="overview" class="panel" hidden><h2>Wedstrijdoverzicht</h2><div id="summary"></div><h3>Doelpuntenlog</h3><ul id="goalLog"></ul><button id="undo" class="warn">Laatste doelpunt ongedaan maken</button></section>
 <div id="tuneSheet" class="tune-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="tuneSheetTitle"><div class="tune-sheet-content"><h2 id="tuneSheetTitle">Geachte dames en heren, beste toeschouwers,</h2><p>In de geest van eerlijkheid en met betrekking tot alle atleten, officials en scheidsrechters vragen wij u, de toeschouwers, om uw team op een eerlijke en sportieve manier te ondersteunen en een positieve sfeer te creëren voor handbal.</p><button id="closeTuneSheet" type="button">Sluiten</button></div></div>
 <div id="overlay" class="overlay" hidden role="dialog" aria-modal="true" aria-label="Doelpunt"><div id="overlayTeam"></div><b id="overlayNumber"></b><h2 id="overlayName"></h2><p id="overlayTotal"></p><button id="closeOverlay">Sluiten</button></div>
-<script src="core.js?v=20261217-1430" defer></script>
-<script src="spelers.js?v=20261217-1430" defer></script>
-<script src="wedstrijdoverzicht.js?v=20261217-1430" defer></script>
-<script src="instellingen.js?v=20261217-1430" defer></script>
-<script src="jingles.js?v=20261217-1430" defer></script>
-<script src="pauze.js?v=20261217-1430" defer></script>
-<script src="stico-girls.js?v=20261217-1430" defer></script>
-<script src="opslag.js?v=20261217-1430" defer></script>
-<script src="loops.js?v=20261217-1430" defer></script>
-<script src="ceremonie.js?v=20261217-1430" defer></script>
-<script src="start.js?v=20261217-1430" defer></script></body></html>
+<script src="core.js?v=20261217-1433" defer></script>
+<script src="spelers.js?v=20261217-1433" defer></script>
+<script src="wedstrijdoverzicht.js?v=20261217-1433" defer></script>
+<script src="instellingen.js?v=20261217-1433" defer></script>
+<script src="jingles.js?v=20261217-1433" defer></script>
+<script src="pauze.js?v=20261217-1433" defer></script>
+<script src="stico-girls.js?v=20261217-1433" defer></script>
+<script src="opslag.js?v=20261217-1433" defer></script>
+<script src="loops.js?v=20261217-1433" defer></script>
+<script src="ceremonie.js?v=20261217-1433" defer></script>
+<script src="start.js?v=20261217-1433" defer></script></body></html>
