@@ -8,3 +8,13 @@
 header{display:flex;flex-direction:column;gap:6px;align-items:center}.header-controls{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:8px;width:100%;max-width:520px}.header-controls button{min-height:44px;padding:10px 8px;white-space:nowrap}.header-controls #refresh{min-width:48px}.header-controls #settingsToggle{flex:1;min-width:0}.header-controls #wake{min-width:72px}#versionStamp{display:block}@media(max-width:360px){.header-controls{gap:5px}.header-controls button{font-size:14px;padding:8px 5px}}
 
 .header-controls #versionStamp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:0 0 72px;height:44px;max-height:44px;line-height:1.1;padding:3px 2px;border:1px solid #64748b;border-radius:8px;background:#1e293b;color:#e2e8f0;font-size:12px;white-space:nowrap}.header-controls #versionStamp span{display:block}@media(max-width:360px){.header-controls #versionStamp{flex-basis:66px;font-size:11px}}
+
+/* Vijf ceremonieknoppen naast elkaar, ook op smalle telefoons. */
+#match .ceremony-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:start;flex-wrap:nowrap;width:100%}
+#match .ceremony-item{min-width:0;width:100%;max-width:none;display:flex;flex-direction:column;align-items:stretch;gap:3px}
+#match .ceremony-item button,#match #startGoalLoop{box-sizing:border-box;min-width:0;width:100%;min-height:40px;padding:7px 2px;font-size:clamp(10px,2.8vw,15px);white-space:nowrap;margin:0}
+#match .ceremony-item .pick-files{box-sizing:border-box;width:100%;font-size:clamp(9px,2.2vw,12px);padding:5px 1px;text-align:center;white-space:normal;line-height:1.1}
+#match .ceremony-item small{display:block;max-width:100%;font-size:10px;line-height:1.15;overflow-wrap:anywhere;text-align:center}
+
+#match .ceremony-item button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#match .ceremony-item button[aria-disabled='true']{opacity:.65}

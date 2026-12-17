@@ -5,10 +5,11 @@ let ceremonyUsed={};try{ceremonyUsed=JSON.parse(localStorage.getItem(ceremonyUse
 const ceremonyTracks={};
 function ceremonyPaint(key){
  const button=$('ceremony'+key),track=ceremonyTracks[key];
- button.disabled=!!ceremonyUsed[key]||(key!=='TUNE'&&!track);
+ button.disabled=false;
+ button.setAttribute('aria-disabled',String(!!ceremonyUsed[key]||(key!=='TUNE'&&!track))); 
  button.className=ceremonyUsed[key]?'danger':track?'green':'purple';
  button.title=ceremonyUsed[key]?'Gebruikt tot nieuwe wedstrijd':track?'Afspelen: '+track.name:'Kies eerst een bestand';
- $('ceremonyName'+key).textContent=track?.name||'Geen bestand';
+
 }
 function resetCeremonyButtons(){
  ceremonyUsed={};try{localStorage.removeItem(ceremonyUsedKey)}catch{}
@@ -27,7 +28,15 @@ for(const key of ceremonyKeys){
   try{await writeMusic('ceremony-'+key,[{name:file.name,blob:file}]);ceremonyTracks[key]={name:file.name,blob:file};ceremonyPaint(key);$('ceremonyStatus').textContent=key+': bestand opgeslagen.'}
   catch(err){$('ceremonyStatus').textContent='Opslaan mislukt: '+err.message}
  };
- $('ceremony'+key).onclick=async()=>{
+ const btn=$('ceremony'+key);
+ let holdTimer=null,held=false,startX=0,startY=0;
+ const cancelHold=()=>{if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null}};
+ btn.addEventListener('pointerdown',e=>{if(e.button!==0)return;held=false;startX=e.clientX;startY=e.clientY;cancelHold();holdTimer=setTimeout(()=>{held=true;holdTimer=null;btn.dataset.suppressClick='1';$('ceremonyFile'+key).click()},2000)});
+ btn.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-startX)>12||Math.abs(e.clientY-startY)>12)cancelHold()});
+ ['pointerup','pointercancel','pointerleave'].forEach(type=>btn.addEventListener(type,cancelHold));
+ btn.addEventListener('contextmenu',e=>e.preventDefault());
+ btn.onclick=async()=>{
+  if(btn.dataset.suppressClick==='1'){delete btn.dataset.suppressClick;return;}
   if(ceremonyUsed[key]||(key!=='TUNE'&&!ceremonyTracks[key]))return;
   const track=ceremonyTracks[key];
   if(key==='TUNE'){$('tuneSheet').hidden=false;$('closeTuneSheet').focus()}
