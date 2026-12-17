@@ -29,14 +29,7 @@ for(const key of ceremonyKeys){
   catch(err){$('ceremonyStatus').textContent='Opslaan mislukt: '+err.message}
  };
  const btn=$('ceremony'+key);
- let holdTimer=null,held=false,startX=0,startY=0;
- const cancelHold=()=>{if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null}};
- btn.addEventListener('pointerdown',e=>{if(e.button!==0)return;held=false;startX=e.clientX;startY=e.clientY;cancelHold();holdTimer=setTimeout(()=>{held=true;holdTimer=null;btn.dataset.suppressClick='1';$('ceremonyFile'+key).click()},2000)});
- btn.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-startX)>12||Math.abs(e.clientY-startY)>12)cancelHold()});
- ['pointerup','pointercancel','pointerleave'].forEach(type=>btn.addEventListener(type,cancelHold));
- btn.addEventListener('contextmenu',e=>e.preventDefault());
  btn.onclick=async()=>{
-  if(btn.dataset.suppressClick==='1'){delete btn.dataset.suppressClick;return;}
   if(ceremonyUsed[key]||(key!=='TUNE'&&!ceremonyTracks[key]))return;
   const track=ceremonyTracks[key];
   if(key==='TUNE'){$('tuneSheet').hidden=false;$('closeTuneSheet').focus()}
