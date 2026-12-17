@@ -1,0 +1,17 @@
+
+'use strict';
+const $=id=>document.getElementById(id),KEY='bocholt-jingle-score-v1';
+const initial=()=>({homeName:'Achilles',awayName:'Tegenstander',home:0,away:0,players:{home:[],away:[]},goals:[]});
+let state;try{state={...initial(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{state=initial()}
+if(!state.players||!Array.isArray(state.goals))state=initial();
+if(state.homeName==='Sezoens Achilles Bocholt')state.homeName='Achilles';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){console.warn('Opslag mislukt',e)}};
+let audio=new Audio();let outgoingAudio=null,outgoingFade=null;let files=[],shuffle=false,fadeTimer=null,playing=-1,wakeLock=null,overlayTimer=null,pauseFiles=[],pauseShuffle=true,pausePlaying=-1,source='jingles',sticoFiles=[],sticoShuffle=false,sticoPlaying=-1,usedJingles=new Set(),usedPause=new Set(),usedStico=new Set(),usedLoops=new Set(),loopFiles=[],selectedLoop=0,loopShuffle=true;
+function render(){ $('homeScore').textContent=state.home;$('awayScore').textContent=state.away;for(const s of ['home','away']){$(s+'Label').textContent=state[s+'Name'];$(s+'Title').textContent=state[s+'Name'];$(s+'Name').value=state[s+'Name'];const box=$(s+'Players');box.replaceChildren();[...state.players[s]].sort((a,b)=>Number(a.number)-Number(b.number)||String(a.name).localeCompare(String(b.name),'nl-BE')).forEach(p=>{const b=document.createElement('button');const n=document.createElement('b');n.textContent=p.number;const t=document.createElement('small');t.textContent=p.name;const count=document.createElement('small');count.textContent=`${state.goals.filter(g=>g.side===s&&g.id===p.id).length} goals`;b.append(n,t,count);let timer=null,down=false,held=false,x=0,y=0;
+ b.style.touchAction='manipulation';b.style.userSelect='none';
+ b.addEventListener('pointerdown',e=>{if(e.button!==0)return;down=true;held=false;x=e.clientX;y=e.clientY;clearTimeout(timer);timer=setTimeout(()=>{if(down){held=true;b.style.outline='3px solid #facc15'}},2000)});
+ b.addEventListener('pointermove',e=>{if(down&&(Math.abs(e.clientX-x)>12||Math.abs(e.clientY-y)>12)){down=false;clearTimeout(timer)}});
+ b.addEventListener('pointerup',()=>{down=false;clearTimeout(timer);b.style.outline='';if(held)setTimeout(()=>managePlayer(s,p),0)});
+ b.addEventListener('pointercancel',()=>{down=false;clearTimeout(timer);b.style.outline=''});
+ b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('selectstart',e=>e.preventDefault());
+ b.addEventListener('click',()=>{if(held){held=false;return}goal(s,p)});box.append(b)})} $('summary').textContent=`${state.homeName} ${state.home} - ${state.away} ${state.away}`;const list=$('goalLog');list.replaceChildren();state.goals.forEach((g,i)=>{const li=document.createElement('li');li.textContent=`${i+1}. ${g.side==='home'?state.homeName:state.awayName}: ${g.number||'-'} ${g.name} (${g.time})`;list.append(li)});$('undo').disabled=!state.goals.length;save()}
