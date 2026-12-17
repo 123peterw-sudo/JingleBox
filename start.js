@@ -1,0 +1,3 @@
+$('wake').onclick=async()=>{try{if(wakeLock){await wakeLock.release();wakeLock=null}else if('wakeLock'in navigator){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{$('wake').textContent='Scherm';wakeLock=null})}else{alert('Wake Lock wordt niet ondersteund in deze browser.')} $('wake').textContent=wakeLock?'Actief':'Scherm'}catch(e){alert('Scherm wakker houden mislukt: '+e.message)}};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn));
+audio.onended=handleAudioEnded;render();drawAudio();drawPause();drawStico();drawLoops();restoreMusic();
