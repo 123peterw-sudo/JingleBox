@@ -46,9 +46,11 @@ function updateTuneStartButton(){
 }
 $('playTuneFromSheet').onclick=()=>playCeremonyTrack('TUNE');
 function updateUitStartButton(){
- const button=$('playUitFromSheet');if(!button)return;
- button.disabled=!!ceremonyUsed.UIT||!ceremonyTracks.UIT;
- button.textContent=ceremonyUsed.UIT?'Jingle reeds gebruikt':!ceremonyTracks.UIT?'Geen UIT-jingle geladen':'▶ START JINGLE';
+ for(const id of ['playUitFromSheet','playUitFromOfficials']){
+  const button=$(id);if(!button)continue;
+  button.disabled=!!ceremonyUsed.UIT||!ceremonyTracks.UIT;
+  button.textContent=ceremonyUsed.UIT?'Jingle reeds gebruikt':!ceremonyTracks.UIT?'Geen UIT-jingle geladen':'▶ START JINGLE';
+ }
 }
 function showUitOfficials(){
  const fields=[['Scheidsrechter 1','officialRef1'],['Scheidsrechter 2','officialRef2'],['Waarnemer aan tafel','officialObserver'],['Tafelofficial 1','officialTable1'],['Tafelofficial 2','officialTable2']];
@@ -161,3 +163,6 @@ ceremonyNext('nextTuneSheet','tuneSheet','UIT');
 ceremonyNext('nextUitSheet','uitPlayersSheet','THUIS');
 ceremonyNext('nextThuisSheet','thuisSheet','START');
 $('nextStartSheet').addEventListener('click',()=>{$('startSheet').hidden=true});
+
+// Officials share the existing UIT jingle and central master volume.
+$('playUitFromOfficials').onclick=()=>playCeremonyTrack('UIT');
