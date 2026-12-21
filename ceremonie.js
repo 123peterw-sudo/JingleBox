@@ -4,6 +4,31 @@ const ceremonyUsedKey='bocholt-ceremony-used-v1';
 let activeCeremonyKey=null;
 let ceremonyUsed={};try{ceremonyUsed=JSON.parse(localStorage.getItem(ceremonyUsedKey)||'{}')||{}}catch{ceremonyUsed={}}
 const ceremonyTracks={};
+// iOS Safari negeert vaak HTMLMediaElement.volume. Gebruik daarom Web Audio GainNode.
+let ceremonyAudioContext=null, ceremonyGain=null;
+function ensureCeremonyGain(){
+ if(ceremonyGain)return ceremonyGain;
+ const Context=window.AudioContext||window.webkitAudioContext;
+ if(!Context)throw new Error('Web Audio wordt niet ondersteund op dit toestel.');
+ ceremonyAudioContext=new Context();
+ const node=ceremonyAudioContext.createMediaElementSource(audio);
+ ceremonyGain=ceremonyAudioContext.createGain();
+ node.connect(ceremonyGain);ceremonyGain.connect(ceremonyAudioContext.destination);
+ audio.addEventListener('play',()=>{
+  if(source!=='ceremony'){activeCeremonyKey=null;ceremonyGain.gain.value=1;}
+ });
+ return ceremonyGain;
+}
+function ceremonyVolume(key){
+ const ids={TUNE:'tuneVolume',UIT:'uitVolume',THUIS:'thuisVolume',START:'startVolume'};
+ return Math.max(0,Math.min(1,Number($(ids[key]).value)/100));
+}
+function applyCeremonyVolume(key){
+ if(source==='ceremony'&&activeCeremonyKey===key&&ceremonyGain){
+  ceremonyGain.gain.value=ceremonyVolume(key);
+ }
+}
+
 function ceremonyPaint(key){
  const button=$('ceremony'+key),track=ceremonyTracks[key];
  button.disabled=false;
@@ -23,7 +48,10 @@ async function restoreCeremony(){
  if(!track){$('ceremonyStatus').textContent=key+': kies eerst een audiobestand bij Muziek voorbereiden.';return}
  try{
   prepareNext();source='ceremony';activeCeremonyKey=key;audio.src=URL.createObjectURL(track.blob);
-  audio.volume=Number(key==='UIT'?$('uitVolume').value:key==='THUIS'?$('thuisVolume').value:key==='TUNE'?$('tuneVolume').value:key==='START'?$('startVolume').value:$('volume').value)/100;
+  ensureCeremonyGain();
+  await ceremonyAudioContext.resume();
+  audio.volume=1; // GainNode bepaalt de werkelijke jingle-output, ook op iPhone.
+  applyCeremonyVolume(key);
   await audio.play();
   ceremonyUsed[key]=true;
   try{localStorage.setItem(ceremonyUsedKey,JSON.stringify(ceremonyUsed))}catch{}
@@ -89,13 +117,13 @@ function showUitAwayPlayers(){
 $('nextUitPlayers').onclick=()=>{showUitAwayPlayers();$('uitSheet').hidden=true;$('uitPlayersSheet').hidden=false;updateUitStartButton();};
 $('playUitFromSheet').onclick=()=>playCeremonyTrack('UIT');
 for(const [key,id] of [['TUNE','tune'],['START','start']]){
- $(id+'Volume').oninput=()=>{$(id+'VolumeValue').textContent=$(id+'Volume').value+'%';if(source==='ceremony'&&activeCeremonyKey===key&&!audio.paused)audio.volume=Number($(id+'Volume').value)/100;};
+ $(id+'Volume').oninput=()=>{$(id+'VolumeValue').textContent=$(id+'Volume').value+'%';applyCeremonyVolume(key);};
 }
 $('playStartFromSheet').onclick=()=>playCeremonyTrack('START');
 $('closeStartSheet').onclick=()=>{$('startSheet').hidden=true};
 $('startSheet').addEventListener('click',e=>{if(e.target===$('startSheet'))$('startSheet').hidden=true});
-$('thuisVolume').oninput=()=>{$('thuisVolumeValue').textContent=$('thuisVolume').value+'%';if(source==='ceremony'&&activeCeremonyKey==='THUIS'&&!audio.paused)audio.volume=Number($('thuisVolume').value)/100;};
-$('uitVolume').oninput=()=>{$('uitVolumeValue').textContent=$('uitVolume').value+'%';if(source==='ceremony'&&activeCeremonyKey==='UIT'&&!audio.paused)audio.volume=Number($('uitVolume').value)/100;};
+$('thuisVolume').oninput=()=>{$('thuisVolumeValue').textContent=$('thuisVolume').value+'%';applyCeremonyVolume('THUIS');};
+$('uitVolume').oninput=()=>{$('uitVolumeValue').textContent=$('uitVolume').value+'%';applyCeremonyVolume('UIT');};
 $('closeUitPlayersSheet').onclick=()=>{$('uitPlayersSheet').hidden=true};
 $('uitPlayersSheet').addEventListener('click',e=>{if(e.target===$('uitPlayersSheet'))$('uitPlayersSheet').hidden=true});
 $('closeUitSheet').onclick=()=>{$('uitSheet').hidden=true};
