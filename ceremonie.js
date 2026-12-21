@@ -12,7 +12,6 @@ function ceremonyPaint(key){
  button.disabled=false;
  button.setAttribute('aria-disabled',String(!!ceremonyUsed[key]||(key!=='TUNE'&&key!=='UIT'&&!track))); 
  button.className=ceremonyUsed[key]?'danger':track?'green':'purple';
- button.textContent=key+(ceremonyUsed[key]?' · GEBRUIKT':'');
  button.title=ceremonyUsed[key]?'Gebruikt tot nieuwe wedstrijd':track?'Afspelen: '+track.name:'Kies eerst een bestand';
 
 }
