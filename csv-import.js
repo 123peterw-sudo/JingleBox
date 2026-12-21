@@ -54,8 +54,8 @@ async function importCSV(side,file){
  state.players[side]=valid.sort((a,b)=>Number(a.number)-Number(b.number)).map((p,i)=>({id:Date.now()+'-'+i+'-'+Math.random(),number:p.number,name:p.name}));
  for(const p of valid){if(p.phonetic)pronunciations[side+'|'+p.number]={name:p.name,phonetic:p.phonetic}}
  try{localStorage.setItem(phoneticKey,JSON.stringify(pronunciations))}catch(e){console.warn('Fonetisch opslaan mislukt',e)}
- const club=side==='away'?(valid.find(p=>p.club)?.club||''):'';
- if(club){state.awayName=club;const input=document.getElementById('awayClubInput');if(input)input.value=club;const other=document.getElementById('awayName');if(other)other.value=club}
+ const club=valid.find(p=>p.club)?.club||'';
+ if(club){state[side+'Name']=club;const input=document.getElementById(side==='home'?'homeClubInput':'awayClubInput');if(input)input.value=club;const other=document.getElementById(side+'Name');if(other)other.value=club}
  render();
  alert('CSV-import '+label+': '+valid.length+' spelers geladen. '+invalid.length+' ongeldige/onbekende nummers overgeslagen.');
 }
@@ -72,7 +72,7 @@ async function exportCSV(side){
  const players=(typeof state!=='undefined'&&Array.isArray(state.players?.[side]))?state.players[side]:[];
  if(!players.length){alert('Geen spelers om te exporteren.');return}
  const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const club=side==='home'?(typeof state!=='undefined'?state.homeName:'Achilles'):(document.getElementById('awayClubInput')?.value.trim()||(typeof state!=='undefined'?state.awayName:'')||'');
+ const club=side==='home'?(document.getElementById('homeClubInput')?.value.trim()||(typeof state!=='undefined'?state.homeName:'Achilles')):(document.getElementById('awayClubInput')?.value.trim()||(typeof state!=='undefined'?state.awayName:'')||'');
  let phonetics={};try{phonetics=JSON.parse(localStorage.getItem('jinglebox-phonetic-v1')||'{}')||{}}catch{}
  const rows=[...players].sort((a,b)=>Number(a.number)-Number(b.number));
  const content='\uFEFFrugnummer;naam;fonetisch;club\r\n'+rows.map(p=>[p.number,p.name,phonetics[side+'|'+p.number]?.phonetic||'',club].map(quote).join(';')).join('\r\n')+'\r\n';
