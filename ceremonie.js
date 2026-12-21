@@ -6,7 +6,7 @@ const ceremonyTracks={};
 function ceremonyPaint(key){
  const button=$('ceremony'+key),track=ceremonyTracks[key];
  button.disabled=false;
- button.setAttribute('aria-disabled',String(!!ceremonyUsed[key]||(key!=='TUNE'&&!track))); 
+ button.setAttribute('aria-disabled',String(!!ceremonyUsed[key]||(key!=='TUNE'&&key!=='UIT'&&!track))); 
  button.className=ceremonyUsed[key]?'danger':track?'green':'purple';
  button.title=ceremonyUsed[key]?'Gebruikt tot nieuwe wedstrijd':track?'Afspelen: '+track.name:'Kies eerst een bestand';
 
@@ -29,6 +29,7 @@ async function restoreCeremony(){
   ceremonyPaint(key);
   $('ceremonyStatus').textContent=key+' afgespeeld; opnieuw beschikbaar na Nieuwe wedstrijd.';
   if(key==='TUNE')updateTuneStartButton();
+  if(key==='UIT')updateUitStartButton();
  }catch(err){$('ceremonyStatus').textContent='Afspelen mislukt: '+err.message}
 }
 function updateTuneStartButton(){
@@ -37,11 +38,46 @@ function updateTuneStartButton(){
  button.textContent=ceremonyUsed.TUNE?'Jingle reeds gebruikt':!ceremonyTracks.TUNE?'Geen TUNE-jingle geladen':'▶ START JINGLE';
 }
 $('playTuneFromSheet').onclick=()=>playCeremonyTrack('TUNE');
+function updateUitStartButton(){
+ const button=$('playUitFromSheet');if(!button)return;
+ button.disabled=!!ceremonyUsed.UIT||!ceremonyTracks.UIT;
+ button.textContent=ceremonyUsed.UIT?'Jingle reeds gebruikt':!ceremonyTracks.UIT?'Geen UIT-jingle geladen':'▶ START JINGLE';
+}
+function showUitOfficials(){
+ const fields=[['Scheidsrechter 1','officialRef1'],['Scheidsrechter 2','officialRef2'],['Waarnemer aan tafel','officialObserver'],['Tafelofficial 1','officialTable1'],['Tafelofficial 2','officialTable2']];
+ const box=$('uitOfficialsList');box.replaceChildren();
+ for(const [label,id] of fields){
+  const row=document.createElement('div');
+  const strong=document.createElement('strong');strong.textContent=label+': ';
+  const value=document.createElement('span');value.textContent=$(id)?.value.trim()||'Niet ingevuld';
+  row.append(strong,value);box.append(row);
+ }
+}
+function showUitAwayPlayers(){
+ const box=$('uitAwayPlayers');if(!box)return;
+ box.replaceChildren();
+ const players=(typeof state!=='undefined'&&Array.isArray(state.players?.away))?state.players.away:[];
+ if(!players.length){box.textContent='Nog geen bezoekende spelers ingevoerd.';return;}
+ let phonetics={};try{phonetics=JSON.parse(localStorage.getItem('jinglebox-phonetic-v1')||'{}')||{}}catch{}
+ for(const p of [...players].sort((a,b)=>Number(a.number)-Number(b.number))){
+  const row=document.createElement('div');row.style.marginBottom='7px';
+  const name=document.createElement('strong');name.textContent=(p.number?'#'+p.number+' · ':'')+p.name;
+  row.append(name);
+  const pronunciation=phonetics['away|'+p.number];
+  if(pronunciation?.phonetic){const sub=document.createElement('div');sub.style.cssText='font-size:.85em;color:#eab308;padding-left:12px';sub.textContent='Fonetisch: '+pronunciation.phonetic;row.append(sub)}
+  box.append(row);
+ }
+}
+$('playUitFromSheet').onclick=()=>playCeremonyTrack('UIT');
+$('closeUitSheet').onclick=()=>{$('uitSheet').hidden=true};
+$('uitSheet').addEventListener('click',e=>{if(e.target===$('uitSheet'))$('uitSheet').hidden=true});
+
 for(const key of ceremonyKeys){
   try{const tracks=await readMusic('ceremony-'+key);if(tracks.length)ceremonyTracks[key]=tracks[0]}catch(e){console.warn('Geluid herstellen:',key,e)}
   ceremonyPaint(key);
  }
  updateTuneStartButton();
+ updateUitStartButton();
 }
 for(const key of ceremonyKeys){
  $('ceremonyFile'+key).onchange=async e=>{
@@ -57,6 +93,10 @@ for(const key of ceremonyKeys){
    updateTuneStartButton();
    $('playTuneFromSheet').focus();
    return; // Never play the jingle by opening the text.
+  }
+  if(key==='UIT'){
+   showUitOfficials();showUitAwayPlayers();$('uitSheet').hidden=false;updateUitStartButton();$('playUitFromSheet').focus();
+   return; // Opening officials sheet never starts music.
   }
   if(ceremonyUsed[key]||!ceremonyTracks[key])return;
   await playCeremonyTrack(key);
