@@ -17,13 +17,17 @@ for(const category of ['jingles','pause','stico']){
   drawAudio();drawPause();drawStico();
  };
 }
+const moveBusy={jingles:false,pause:false,stico:false};
 function selectMove(category,index){
- if(moveStart[category]===null){moveStart[category]=index;$(statusId[category]).textContent='Tik nu op de gewenste nieuwe positie.';return}
+ if(moveBusy[category])return;
+ if(moveStart[category]===null){moveStart[category]=index;$(statusId[category]).textContent='Nummer '+(index+1)+' gekozen. Tik op de nieuwe positie.';return}
  const from=moveStart[category];moveStart[category]=null;
  if(from!==index)reorderMusic(category,from,index);
  else $(statusId[category]).textContent='Kies een andere positie om te verplaatsen.';
 }
 async function reorderMusic(category,from,to){
+ if(moveBusy[category])return;
+ moveBusy[category]=true;
  const status=$(statusId[category]);
  try{
   const tracks=await readMusic(category);
@@ -38,8 +42,9 @@ async function reorderMusic(category,from,to){
   else if(category==='pause')usedPause=updated;
   else usedStico=updated;
   saveUsed();setPlaylist(category,tracks);
-  status.textContent='Volgorde opgeslagen. Tik op Verplaats: aan om de modus uit te schakelen.';
+  status.textContent='Volgorde opgeslagen. Kies opnieuw een nummer om te verplaatsen.';
  }catch(e){console.error(e);status.textContent='Verplaatsen mislukt: '+(e.message||e.name)}
+ finally{moveBusy[category]=false;moveStart[category]=null;}
 }
 // Lang indrukken: bevestiging en definitief verwijderen uit IndexedDB.
 function attachMusicButton(button,category,index,playAction){
