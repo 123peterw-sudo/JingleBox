@@ -22,7 +22,7 @@ const overlay=$('overlay'),number=$('overlayNumber'),name=$('overlayName'),team=
 let updating=false;
 function updateOverlay(){
  if(updating||!overlay||!phoneticLine)return;
- if(overlay.hidden){phoneticLine.hidden=true;phoneticLine.textContent='';return}
+ if(overlay.hidden){if(!phoneticLine.hidden)phoneticLine.hidden=true;if(phoneticLine.textContent)phoneticLine.textContent='';return}
  const num=number?.textContent?.trim();
  const teamText=(team?.textContent||'').toLocaleLowerCase('nl');
  const homeName=($('homeLabel')?.textContent||'Achilles').toLocaleLowerCase('nl');
@@ -32,8 +32,8 @@ function updateOverlay(){
  const pronunciation=side&&num?latest[side+'|'+num]?.phonetic||'':'';
  updating=true;
  // Keep the original official name rendered by spelers.js.
- phoneticLine.textContent=pronunciation;
- phoneticLine.hidden=!pronunciation;
+ if(phoneticLine.textContent!==pronunciation)phoneticLine.textContent=pronunciation;
+ if(phoneticLine.hidden===Boolean(pronunciation))phoneticLine.hidden=!pronunciation;
  updating=false;
 }
 if(overlay){
