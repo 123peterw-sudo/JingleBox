@@ -14,7 +14,18 @@ function managePlayer(side,p){
  if(state.players[side].some(x=>x.id!==p.id&&Number(x.number)===Number(number))){alert('Dit rugnummer bestaat al.');return}
  const name=prompt('Voornaam en achternaam',p.name);if(name===null)return;
  if(!name.trim()){alert('Vul een naam in.');return}
+ // Fonetisch wordt in hetzelfde bewerktraject gevraagd na nummer en naam.
+ const storeKey='jinglebox-phonetic-v1';
+ let pronunciations={};try{pronunciations=JSON.parse(localStorage.getItem(storeKey)||'{}')||{}}catch{}
+ const oldKey=side+'|'+p.number,newKey=side+'|'+number;
+ const previous=pronunciations[oldKey]?.phonetic||'';
+ const phonetic=prompt('Fonetisch (leeg = geen fonetische tekst)',previous);
+ if(phonetic===null)return;
+ const originalName=p.name;
  p.number=number;p.name=name.trim();
+ delete pronunciations[oldKey];
+ if(phonetic.trim())pronunciations[newKey]={name:p.name,phonetic:phonetic.trim()};
+ try{localStorage.setItem(storeKey,JSON.stringify(pronunciations))}catch(e){console.warn('Fonetisch opslaan mislukt',e)}
  state.goals.filter(g=>g.side===side&&g.id===p.id).forEach(g=>{g.number=number;g.name=p.name});
  render();
 }
