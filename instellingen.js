@@ -12,5 +12,5 @@ $('refresh').onclick=async()=>{
  location.replace(url.href);
  setTimeout(()=>{button.disabled=false},3500);
 };
-$('settingsToggle').onclick=()=>{$('settings').hidden=!$('settings').hidden};document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));for(const s of ['jingles','pause','stico','loops','match','overview'])$(s).hidden=s!==b.dataset.tab});
+$('settingsToggle').onclick=()=>{$('settings').hidden=!$('settings').hidden};document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));for(const s of ['jingles','pause','stico','loops','match','input','overview'])$(s).hidden=s!==b.dataset.tab});
 $('closeOverlay').onclick=()=>{$('overlay').hidden=true;clearTimeout(overlayTimer)};$('overlay').onclick=e=>{if(e.target===$('overlay'))$('closeOverlay').click()};
