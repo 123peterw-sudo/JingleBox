@@ -61,6 +61,7 @@ function showUitOfficials(){
  }
 }
 function showUitAwayPlayers(){
+ const popupTitle=$('uitPlayersTitle');if(popupTitle)popupTitle.textContent=state?.awayName||$('awayClubInput')?.value?.trim()||'Bezoekers';
  const box=$('uitAwayPlayers');if(!box)return;
  box.replaceChildren();
   const clubHeading=document.createElement('h3');clubHeading.textContent=state?.awayName||('Bezoekers');clubHeading.style.cssText='font-size:clamp(25px,6vw,36px);margin:8px 0 14px;color:#facc15;text-align:left';box.append(clubHeading);
