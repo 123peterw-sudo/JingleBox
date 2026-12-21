@@ -41,26 +41,25 @@ async function importCSV(side,file){
   const n=Number(row.num);
   if(!/^\d+$/.test(row.num)||!Number.isInteger(n)||n<1||n>100||!row.name){invalid.push(row);continue}
   if(seen.has(n)){invalid.push(row);continue}
-  seen.add(n);valid.push({num:n,name:row.name,club:row.club,phonetic:row.phonetic});
+  seen.add(n);valid.push({number:String(n),name:row.name,phonetic:row.phonetic||'',club:row.club||''});
  }
- const existing=existingNumbers(side),newRows=valid.filter(r=>!existing.has(r.num));
- const duplicates=valid.length-newRows.length;
  const label=side==='home'?'Achilles':'bezoekers';
- if(!newRows.length){alert('Geen nieuwe spelers voor '+label+'. '+duplicates+' bestaand(e) rugnummer(s), '+invalid.length+' onvolledige/ongeldige rij(en).');return}
- if(!confirm('CSV '+label+': '+newRows.length+' spelers toevoegen? '+duplicates+' bestaande rugnummers overslaan; '+invalid.length+' ongeldige/onbekende nummers overslaan. Bestaande spelers blijven behouden.'))return;
- const csvClub=side==='away'?(valid.find(r=>r.club)?.club||''):'';
- const num=document.getElementById(side+'Number'),name=document.getElementById(side+'Player'),add=document.getElementById('add'+(side==='home'?'Home':'Away'));
- if(!num||!name||!add)throw new Error('Spelersformulier ontbreekt.');
- let added=0,failed=0;
- for(const r of newRows.sort((a,b)=>a.num-b.num)){
-  num.value=String(r.num);name.value=r.name;
-  add.click();
-  if(existingNumbers(side).has(r.num)){added++;if(r.phonetic){try{const k='jinglebox-phonetic-v1',p=JSON.parse(localStorage.getItem(k)||'{}');p[side+'|'+r.num]={name:r.name,phonetic:r.phonetic};localStorage.setItem(k,JSON.stringify(p))}catch(e){console.warn(e)}}}else failed++;
- }
- num.value='';name.value='';
- if(csvClub){const club=document.getElementById('awayClubInput');if(club){club.value=csvClub;club.dispatchEvent(new Event('change',{bubbles:true}))}}
- alert('CSV-import '+label+': '+added+' toegevoegd; '+duplicates+' dubbele rugnummers overgeslagen; '+invalid.length+' ongeldige/onbekende nummers overgeslagen; '+failed+' niet bevestigd.');
+ if(!valid.length){alert('Geen geldige spelers in CSV. De bestaande lijst blijft behouden.');return}
+ if(typeof state==='undefined'||!state.players||!Array.isArray(state.players[side]))throw new Error('Spelersgegevens niet beschikbaar.');
+ const count=state.players[side].length;
+ if(!confirm('CSV '+label+': alle '+count+' bestaande spelers verwijderen en vervangen door '+valid.length+' spelers? '+invalid.length+' ongeldige of onbekende rugnummers worden overgeslagen. Bestaande doelpunten blijven in het wedstrijdverslag.'))return;
+ const phoneticKey='jinglebox-phonetic-v1';let pronunciations={};
+ try{pronunciations=JSON.parse(localStorage.getItem(phoneticKey)||'{}')||{}}catch{}
+ for(const key of Object.keys(pronunciations)){if(key.startsWith(side+'|'))delete pronunciations[key]}
+ state.players[side]=valid.sort((a,b)=>Number(a.number)-Number(b.number)).map((p,i)=>({id:Date.now()+'-'+i+'-'+Math.random(),number:p.number,name:p.name}));
+ for(const p of valid){if(p.phonetic)pronunciations[side+'|'+p.number]={name:p.name,phonetic:p.phonetic}}
+ try{localStorage.setItem(phoneticKey,JSON.stringify(pronunciations))}catch(e){console.warn('Fonetisch opslaan mislukt',e)}
+ const club=side==='away'?(valid.find(p=>p.club)?.club||''):'';
+ if(club){state.awayName=club;const input=document.getElementById('awayClubInput');if(input)input.value=club;const other=document.getElementById('awayName');if(other)other.value=club}
+ render();
+ alert('CSV-import '+label+': '+valid.length+' spelers geladen. '+invalid.length+' ongeldige/onbekende nummers overgeslagen.');
 }
+
 for(const [id,side] of [['importHomeCsv','home'],['importAwayCsv','away']]){
  const input=document.getElementById(id);
  input?.addEventListener('change',async e=>{
