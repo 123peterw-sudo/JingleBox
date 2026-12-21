@@ -68,6 +68,23 @@ function showUitAwayPlayers(){
   box.append(row);
  }
 }
+  function showThuisPlayers(){
+   const box=$('thuisPlayersList');box.replaceChildren();
+   const players=Array.isArray(state?.players?.home)?[...state.players.home]:[];
+   if(!players.length){box.textContent='Nog geen spelers ingevoerd.';return;}
+   let phonetics={};try{phonetics=JSON.parse(localStorage.getItem('jinglebox-phonetic-v1')||'{}')||{}}catch{}
+   for(const p of players.sort((a,b)=>Number(a.number)-Number(b.number))){
+    const row=document.createElement('div');row.style.marginBottom='9px';
+    const name=document.createElement('strong');name.textContent='#'+p.number+' · '+p.name;row.append(name);
+    const phonetic=phonetics['home|'+p.number]?.phonetic;
+    if(phonetic){const sub=document.createElement('div');sub.style.cssText='color:#eab308;font-size:.85em;padding-left:12px';sub.textContent='Fonetisch: '+phonetic;row.append(sub)}
+    box.append(row);
+   }
+  }
+  function updateThuisStartButton(){const b=$('playThuisFromSheet');b.disabled=!!ceremonyUsed.THUIS||!ceremonyTracks.THUIS;b.textContent=ceremonyUsed.THUIS?'Jingle reeds gebruikt':!ceremonyTracks.THUIS?'Geen THUIS-jingle geladen':'▶ START JINGLE'}
+  $('playThuisFromSheet').onclick=()=>playCeremonyTrack('THUIS');
+  $('closeThuisSheet').onclick=()=>{$('thuisSheet').hidden=true};
+  $('thuisSheet').addEventListener('click',e=>{if(e.target===$('thuisSheet'))$('thuisSheet').hidden=true});
 $('playUitFromSheet').onclick=()=>playCeremonyTrack('UIT');
 $('closeUitSheet').onclick=()=>{$('uitSheet').hidden=true};
 $('uitSheet').addEventListener('click',e=>{if(e.target===$('uitSheet'))$('uitSheet').hidden=true});
@@ -91,6 +108,7 @@ for(const key of ceremonyKeys){
    showUitOfficials();showUitAwayPlayers();$('uitSheet').hidden=false;updateUitStartButton();$('playUitFromSheet').focus();
    return; // Opening officials sheet never starts music.
   }
+    if(key==='THUIS'){showThuisPlayers();$('thuisSheet').hidden=false;updateThuisStartButton();return;}
   if(ceremonyUsed[key]||!ceremonyTracks[key])return;
   await playCeremonyTrack(key);
  };
