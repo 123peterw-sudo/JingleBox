@@ -78,6 +78,7 @@ function showUitAwayPlayers(){
  }
 }
   function showThuisPlayers(){
+   const popupTitle=$('thuisSheetTitle');if(popupTitle)popupTitle.textContent=state?.homeName||$('homeClubInput')?.value?.trim()||'Thuisploeg';
    const box=$('thuisPlayersList');box.replaceChildren();
   const clubHeading=document.createElement('h3');clubHeading.textContent=state?.homeName||('Thuisploeg');clubHeading.style.cssText='font-size:clamp(25px,6vw,36px);margin:8px 0 14px;color:#facc15;text-align:left';box.append(clubHeading);
    const players=Array.isArray(state?.players?.home)?[...state.players.home]:[];
