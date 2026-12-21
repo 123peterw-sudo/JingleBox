@@ -1,1 +1,15 @@
-(()=>{const input=document.getElementById('awayClubInput');if(!input)return;function sync(){input.value=(typeof state!=='undefined'&&state.awayName)||document.getElementById('awayName')?.value||''}sync();input.addEventListener('change',()=>{const value=input.value.trim();if(!value)return;if(typeof state!=='undefined'){state.awayName=value;if(typeof render==='function')render()}const other=document.getElementById('awayName');if(other)other.value=value});document.querySelector('nav [data-tab="input"]')?.addEventListener('click',()=>queueMicrotask(sync));})();
+// Club UIT is read-only in Input; Settings controls the displayed club name.
+(()=>{
+ const hidden=document.getElementById('awayClubInput');
+ const label=document.getElementById('awayClubDisplay');
+ const settings=document.getElementById('awayName');
+ if(!hidden||!label)return;
+ function sync(){
+  const name=(typeof state!=='undefined'&&state.awayName)||settings?.value||'Tegenstander';
+  hidden.value=name;label.textContent=name;
+ }
+ sync();
+ settings?.addEventListener('change',()=>queueMicrotask(sync));
+ document.querySelector('nav [data-tab="input"]')?.addEventListener('click',()=>queueMicrotask(sync));
+ window.addEventListener('storage',sync);
+})();
