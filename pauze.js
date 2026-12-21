@@ -75,7 +75,7 @@ function attachMusicButton(button,category,index,playAction){
 async function deleteMusic(category,index){
  const current=category==='jingles'?files:category==='pause'?pauseFiles:sticoFiles;
  const item=current[index];if(!item)return;
- if(!confirm('Wil je "'+item.name+'" definitief verwijderen uit '+(category==='jingles'?'Jingles':category==='pause'?'Pauze':'Stico Girls')+'?'))return;
+ if(!confirm('Wil je "'+item.name+'" definitief verwijderen uit '+(category==='jingles'?'Jingles':category==='pause'?'Pauze':'Animatie')+'?'))return;
  const status=$(statusId[category]);
  try{
   const tracks=await readMusic(category);
