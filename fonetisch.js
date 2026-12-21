@@ -18,22 +18,22 @@ for(const side of ['home','away']){
 }
 // De GOAL-overlay gebruikt de meest recent opgeslagen fonetische tekst.
 // De officiële spelersnaam op de knoppen en in het wedstrijdverslag blijft intact.
-const overlay=$('overlay'),number=$('overlayNumber'),name=$('overlayName'),team=$('overlayTeam');
+const overlay=$('overlay'),number=$('overlayNumber'),name=$('overlayName'),team=$('overlayTeam'),phoneticLine=$('overlayPhonetic');
 let updating=false;
 function updateOverlay(){
- if(updating||!overlay||overlay.hidden||!name)return;
- const num=number?.textContent?.trim();if(!num)return;
+ if(updating||!overlay||!phoneticLine)return;
+ if(overlay.hidden){phoneticLine.hidden=true;phoneticLine.textContent='';return}
+ const num=number?.textContent?.trim();
  const teamText=(team?.textContent||'').toLocaleLowerCase('nl');
  const homeName=($('homeLabel')?.textContent||'Achilles').toLocaleLowerCase('nl');
  const awayName=($('awayLabel')?.textContent||'Tegenstander').toLocaleLowerCase('nl');
  const side=teamText.includes(homeName)?'home':teamText.includes(awayName)?'away':null;
- if(!side)return;
  let latest={};try{latest=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
- const entry=latest[side+'|'+num];
- if(!entry?.phonetic)return;
- if(name.textContent===entry.phonetic)return;
+ const pronunciation=side&&num?latest[side+'|'+num]?.phonetic||'':'';
  updating=true;
- name.textContent=entry.phonetic;
+ // Keep the original official name rendered by spelers.js.
+ phoneticLine.textContent=pronunciation;
+ phoneticLine.hidden=!pronunciation;
  updating=false;
 }
 if(overlay){
