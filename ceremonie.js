@@ -22,7 +22,7 @@ async function restoreCeremony(){
  if(!track){$('ceremonyStatus').textContent=key+': kies eerst een audiobestand bij Muziek voorbereiden.';return}
  try{
   prepareNext();source='ceremony';audio.src=URL.createObjectURL(track.blob);
-  audio.volume=Number($('volume').value)/100;
+  audio.volume=Number(key==='UIT'?$('uitVolume').value:$('volume').value)/100;
   await audio.play();
   ceremonyUsed[key]=true;
   try{localStorage.setItem(ceremonyUsedKey,JSON.stringify(ceremonyUsed))}catch{}
@@ -85,7 +85,11 @@ function showUitAwayPlayers(){
   $('playThuisFromSheet').onclick=()=>playCeremonyTrack('THUIS');
   $('closeThuisSheet').onclick=()=>{$('thuisSheet').hidden=true};
   $('thuisSheet').addEventListener('click',e=>{if(e.target===$('thuisSheet'))$('thuisSheet').hidden=true});
+$('nextUitPlayers').onclick=()=>{showUitAwayPlayers();$('uitSheet').hidden=true;$('uitPlayersSheet').hidden=false;updateUitStartButton();};
 $('playUitFromSheet').onclick=()=>playCeremonyTrack('UIT');
+$('uitVolume').oninput=()=>{$('uitVolumeValue').textContent=$('uitVolume').value+'%';if(source==='ceremony'&&!audio.paused)audio.volume=Number($('uitVolume').value)/100;};
+$('closeUitPlayersSheet').onclick=()=>{$('uitPlayersSheet').hidden=true};
+$('uitPlayersSheet').addEventListener('click',e=>{if(e.target===$('uitPlayersSheet'))$('uitPlayersSheet').hidden=true});
 $('closeUitSheet').onclick=()=>{$('uitSheet').hidden=true};
 $('uitSheet').addEventListener('click',e=>{if(e.target===$('uitSheet'))$('uitSheet').hidden=true});
 
@@ -105,7 +109,7 @@ for(const key of ceremonyKeys){
    return; // Never play the jingle by opening the text.
   }
   if(key==='UIT'){
-   showUitOfficials();showUitAwayPlayers();$('uitSheet').hidden=false;updateUitStartButton();$('playUitFromSheet').focus();
+   showUitOfficials();$('uitPlayersSheet').hidden=true;$('uitSheet').hidden=false;$('nextUitPlayers').focus();
    return; // Opening officials sheet never starts music.
   }
     if(key==='THUIS'){showThuisPlayers();$('thuisSheet').hidden=false;updateThuisStartButton();return;}
