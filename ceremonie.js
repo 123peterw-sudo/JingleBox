@@ -4,52 +4,8 @@ const ceremonyUsedKey='bocholt-ceremony-used-v1';
 let activeCeremonyKey=null;
 let ceremonyUsed={};try{ceremonyUsed=JSON.parse(localStorage.getItem(ceremonyUsedKey)||'{}')||{}}catch{ceremonyUsed={}}
 const ceremonyTracks={};
-// iOS Safari negeert vaak HTMLMediaElement.volume. Gebruik daarom Web Audio GainNode.
-let ceremonyAudioContext=null, ceremonyGain=null, ceremonyConnectedAudio=null;
-const ceremonyAudioNodes=new WeakMap();
-function ensureCeremonyGain(){
- const currentAudio=audio;
- const Context=window.AudioContext||window.webkitAudioContext;
- if(!Context)throw new Error('Web Audio wordt niet ondersteund op dit toestel.');
- if(!ceremonyAudioContext)ceremonyAudioContext=new Context();
- if(!ceremonyAudioNodes.has(currentAudio)){
-  const sourceNode=ceremonyAudioContext.createMediaElementSource(currentAudio);
-  const gainNode=ceremonyAudioContext.createGain();
-  sourceNode.connect(gainNode);gainNode.connect(ceremonyAudioContext.destination);
-  ceremonyAudioNodes.set(currentAudio,gainNode);
- }
- ceremonyConnectedAudio=currentAudio;
- ceremonyGain=ceremonyAudioNodes.get(currentAudio);
- ceremonyGain.gain.setValueAtTime(masterCeremonyVolume(),ceremonyAudioContext.currentTime);
- return ceremonyGain;
-}
-// Eén masterwaarde voor alle ceremoniejingles, ook na een overgang.
-const masterVolumeKey='jinglebox-master-volume-v1';
-const masterVolumeIds=['tuneVolume','uitVolume','thuisVolume','startVolume','volume'];
-let masterVolumePercent=Number(localStorage.getItem(masterVolumeKey));
-if(!Number.isFinite(masterVolumePercent)||!localStorage.getItem(masterVolumeKey))masterVolumePercent=100;
-masterVolumePercent=Math.max(0,Math.min(100,masterVolumePercent));
-function masterCeremonyVolume(){return masterVolumePercent/100;}
-function setMasterCeremonyVolume(value){
- masterVolumePercent=Math.max(0,Math.min(100,Number(value)||0));
- try{localStorage.setItem(masterVolumeKey,String(masterVolumePercent));}catch{}
- masterVolumeIds.forEach(id=>{
-  const el=document.getElementById(id);if(el)el.value=String(masterVolumePercent);
-  const out=document.getElementById(id==='volume'?'volumeValue':id+'Value');
-  if(out)out.textContent=masterVolumePercent+'%';
- });
- if(ceremonyConnectedAudio===audio && ceremonyGain)ceremonyGain.gain.setValueAtTime(masterCeremonyVolume(),ceremonyAudioContext.currentTime);
- // Bestaande algemene volume-instelling blijft gekoppeld.
- if(typeof audio!=='undefined'&&audio)audio.volume=1; // Alleen GainNode regelt de uitgang, niet tweemaal dempen.
-}
-function applyCeremonyVolume(){setMasterCeremonyVolume(masterVolumePercent);}
-window.addEventListener('DOMContentLoaded',()=>{
- setMasterCeremonyVolume(masterVolumePercent);
- masterVolumeIds.forEach(id=>{
-  const el=document.getElementById(id);if(!el)return;
-  el.addEventListener('input',event=>setMasterCeremonyVolume(event.target.value));
- });
-});
+// Volume wordt centraal in core.js geregeld, net zoals de werkende fade-out.
+function applyCeremonyVolume(){setMasterVolume(masterVolumeValue);}
 
 function ceremonyPaint(key){
  const button=$('ceremony'+key),track=ceremonyTracks[key];
@@ -70,12 +26,9 @@ async function restoreCeremony(){
  if(!track){$('ceremonyStatus').textContent=key+': kies eerst een audiobestand bij Muziek voorbereiden.';return}
  try{
   prepareNext();source='ceremony';activeCeremonyKey=key;audio.src=URL.createObjectURL(track.blob);
-  ensureCeremonyGain();
-  await ceremonyAudioContext.resume();
-  audio.volume=1; // Mastervolume loopt uitsluitend via de GainNode.
-  applyCeremonyVolume(key);
+  audio.volume=masterVolumeFraction();
+  applyCeremonyVolume();
   await audio.play();
-  ensureCeremonyGain(); // Ook na wissel van speler of audio-element mastervolume toepassen.
   ceremonyUsed[key]=true;
   try{localStorage.setItem(ceremonyUsedKey,JSON.stringify(ceremonyUsed))}catch{}
   ceremonyPaint(key);

@@ -15,3 +15,32 @@ function render(){ $('homeScore').textContent=state.home;$('awayScore').textCont
  b.addEventListener('pointercancel',()=>{down=false;clearTimeout(timer);b.style.outline=''});
  b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('selectstart',e=>e.preventDefault());
  b.addEventListener('click',()=>{if(held){held=false;return}goal(s,p)});box.append(b)})} $('summary').textContent=`${state.homeName} ${state.home} - ${state.away} ${state.away}`;const list=$('goalLog');list.replaceChildren();state.goals.forEach((g,i)=>{const li=document.createElement('li');li.textContent=`${i+1}. ${g.side==='home'?state.homeName:state.awayName}: ${g.number||'-'} ${g.name} (${g.time})`;list.append(li)});$('undo').disabled=!state.goals.length;save()}
+
+// Centrale mastervolumeregeling: dezelfde instelling voor iedere nieuwe speler.
+const MASTER_VOLUME_KEY='jinglebox-master-volume-v1';
+const MASTER_VOLUME_IDS=['volume','tuneVolume','uitVolume','thuisVolume','startVolume'];
+let masterVolumeValue=Number(localStorage.getItem(MASTER_VOLUME_KEY));
+if(!Number.isFinite(masterVolumeValue))masterVolumeValue=100;
+masterVolumeValue=Math.max(0,Math.min(100,masterVolumeValue));
+function masterVolumeFraction(){return masterVolumeValue/100;}
+function syncMasterVolume(){
+ for(const id of MASTER_VOLUME_IDS){
+  const slider=$(id);if(slider)slider.value=String(masterVolumeValue);
+  const display=$(id==='volume'?'volumeValue':id+'Value');
+  if(display)display.textContent=masterVolumeValue+'%';
+ }
+}
+function setMasterVolume(value){
+ masterVolumeValue=Math.max(0,Math.min(100,Number(value)||0));
+ try{localStorage.setItem(MASTER_VOLUME_KEY,String(masterVolumeValue));}catch{}
+ syncMasterVolume();
+ if(audio && !fadeTimer)audio.volume=masterVolumeFraction();
+ // outgoingAudio blijft met zijn bestaande fade-interval uitdoven.
+}
+// Script is defer geladen; koppel voordat gebruikers kunnen interageren.
+window.addEventListener('DOMContentLoaded',()=>{
+ syncMasterVolume();
+ for(const id of MASTER_VOLUME_IDS){
+  const slider=$(id);if(slider)slider.addEventListener('input',event=>setMasterVolume(event.target.value));
+ }
+});

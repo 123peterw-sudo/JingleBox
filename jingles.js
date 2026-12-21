@@ -16,17 +16,17 @@ function prepareNext(){
    if(ratio>=1){clearInterval(outgoingFade);outgoingFade=null;old.pause();if(outgoingAudio===old)outgoingAudio=null}
   },40);
  }
- audio=new Audio();audio.onended=handleAudioEnded;
+ audio=new Audio();audio.volume=masterVolumeFraction();audio.onended=handleAudioEnded;
  playing=-1;pausePlaying=-1;sticoPlaying=-1;
  drawAudio();drawPause();drawStico();
 }
 
-$('fade').onclick=()=>{clearInterval(fadeTimer);if(audio.paused)return;const duration=Number($('fadeSeconds').value)*1000,start=performance.now(),initialVolume=audio.volume;if(duration===0){stop();return}fadeTimer=setInterval(()=>{const progress=Math.min(1,(performance.now()-start)/duration);audio.volume=initialVolume*(1-progress);if(progress>=1){stop();audio.volume=Number($('volume').value)/100}},40)};
+$('fade').onclick=()=>{clearInterval(fadeTimer);if(audio.paused)return;const duration=Number($('fadeSeconds').value)*1000,start=performance.now(),initialVolume=audio.volume;if(duration===0){stop();return}fadeTimer=setInterval(()=>{const progress=Math.min(1,(performance.now()-start)/duration);audio.volume=initialVolume*(1-progress);if(progress>=1){stop();audio.volume=masterVolumeFraction()}},40)};
 $('fadeSeconds').oninput=e=>$('fadeValue').textContent=e.target.value;
-$('volume').oninput=e=>{$('volumeValue').textContent=e.target.value+'%';if(!fadeTimer)audio.volume=Number(e.target.value)/100};
+$('volume').oninput=e=>setMasterVolume(e.target.value);
 $('audioFiles').onchange=async e=>{await importMusic('jingles',e.target.files);e.target.value=''};
 function drawAudio(){const box=$('jingleGrid');box.replaceChildren();files.forEach((f,i)=>{const b=document.createElement('button');b.textContent=(i===playing&&!audio.paused?'▶ ':'♫ ')+f.name;b.className=i===playing?'green':usedJingles.has(i)?'danger':'purple';attachMusicButton(b,'jingles',i,()=>play(i));box.append(b)})}
-function play(i){prepareNext();source='jingles';playing=i;usedJingles.add(i);saveUsed();audio.src=files[i].url;audio.volume=Number($('volume').value)/100;audio.play().then(drawAudio).catch(e=>{$('audioStatus').textContent='Afspelen mislukt: '+e.message;playing=-1;drawAudio()})}
+function play(i){prepareNext();source='jingles';playing=i;usedJingles.add(i);saveUsed();audio.src=files[i].url;audio.volume=masterVolumeFraction();audio.play().then(drawAudio).catch(e=>{$('audioStatus').textContent='Afspelen mislukt: '+e.message;playing=-1;drawAudio()})}
 function categoryList(c){return c==='jingles'?files:c==='pause'?pauseFiles:c==='stico'?sticoFiles:loopFiles}
 function categoryUsed(c){return c==='jingles'?usedJingles:c==='pause'?usedPause:c==='stico'?usedStico:usedLoops}
 function randomUnplayed(c){
