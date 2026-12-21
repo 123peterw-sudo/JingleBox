@@ -26,7 +26,7 @@ async function restoreCeremony(){
  if(!track){$('ceremonyStatus').textContent=key+': kies eerst een audiobestand bij Muziek voorbereiden.';return}
  try{
   prepareNext();source='ceremony';activeCeremonyKey=key;audio.src=URL.createObjectURL(track.blob);
-  audio.volume=masterVolumeFraction();
+  audio.volume=1;connectMasterAudio(audio);
   applyCeremonyVolume();
   await audio.play();
   ceremonyUsed[key]=true;

@@ -23,6 +23,29 @@ let masterVolumeValue=Number(localStorage.getItem(MASTER_VOLUME_KEY));
 if(!Number.isFinite(masterVolumeValue))masterVolumeValue=100;
 masterVolumeValue=Math.max(0,Math.min(100,masterVolumeValue));
 function masterVolumeFraction(){return masterVolumeValue/100;}
+  // Web Audio output gain for every Audio instance, including outgoing fade players.
+  // Keep fade automation on the existing media elements unchanged.
+  let masterAudioContext=null;
+  const masterAudioGains=new Map();
+  function connectMasterAudio(element){
+    if(!element)return;
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx)return;
+    if(!masterAudioContext)masterAudioContext=new Ctx();
+    if(!masterAudioGains.has(element)){
+      const src=masterAudioContext.createMediaElementSource(element);
+      const gain=masterAudioContext.createGain();
+      src.connect(gain);gain.connect(masterAudioContext.destination);
+      masterAudioGains.set(element,gain);
+    }
+    masterAudioGains.get(element).gain.setValueAtTime(masterVolumeFraction(),masterAudioContext.currentTime);
+    if(masterAudioContext.state==='suspended')masterAudioContext.resume().catch(console.warn);
+  }
+  function releaseMasterAudio(element){
+    const gain=masterAudioGains.get(element);
+    if(gain){gain.disconnect();masterAudioGains.delete(element);}
+  }
+
 function syncMasterVolume(){
  for(const id of MASTER_VOLUME_IDS){
   const slider=$(id);if(slider)slider.value=String(masterVolumeValue);
@@ -33,8 +56,9 @@ function syncMasterVolume(){
 function setMasterVolume(value){
  masterVolumeValue=Math.max(0,Math.min(100,Number(value)||0));
  try{localStorage.setItem(MASTER_VOLUME_KEY,String(masterVolumeValue));}catch{}
- syncMasterVolume();
- if(audio && !fadeTimer)audio.volume=masterVolumeFraction();
+   syncMasterVolume();
+   // GainNode changes the audible output on iOS, without changing fade progress.
+   for(const gain of masterAudioGains.values())gain.gain.setValueAtTime(masterVolumeFraction(),masterAudioContext.currentTime);
  // outgoingAudio blijft met zijn bestaande fade-interval uitdoven.
 }
 // Script is defer geladen; koppel voordat gebruikers kunnen interageren.
