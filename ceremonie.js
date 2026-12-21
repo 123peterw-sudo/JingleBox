@@ -45,6 +45,7 @@ function updateTuneStartButton(){
  button.textContent=ceremonyUsed.TUNE?'Jingle reeds gebruikt':!ceremonyTracks.TUNE?'Geen TUNE-jingle geladen':'▶ START JINGLE';
 }
 $('playTuneFromSheet').onclick=()=>playCeremonyTrack('TUNE');
+$('playUitFromOfficials').onclick=()=>playCeremonyTrack('UIT');
 function updateUitStartButton(){
  for(const id of ['playUitFromOfficials']){
   const button=$(id);if(!button)continue;
@@ -129,7 +130,7 @@ for(const key of ceremonyKeys){
    return; // Never play the jingle by opening the text.
   }
   if(key==='UIT'){
-   showUitOfficials();$('uitPlayersSheet').hidden=true;$('uitSheet').hidden=false;$('nextUitPlayers').focus();
+   showUitOfficials();updateUitStartButton();$('uitPlayersSheet').hidden=true;$('uitSheet').hidden=false;$('nextUitPlayers').focus();
    return; // Opening officials sheet never starts music.
   }
     if(key==='THUIS'){showThuisPlayers();$('thuisSheet').hidden=false;updateThuisStartButton();return;}
@@ -164,5 +165,4 @@ ceremonyNext('nextUitSheet','uitPlayersSheet','THUIS');
 ceremonyNext('nextThuisSheet','thuisSheet','START');
 $('nextStartSheet').addEventListener('click',()=>{$('startSheet').hidden=true});
 
-// Officials share the existing UIT jingle and central master volume.
-$('playUitFromOfficials').onclick=()=>playCeremonyTrack('UIT');
+
