@@ -5,19 +5,22 @@ let activeCeremonyKey=null;
 let ceremonyUsed={};try{ceremonyUsed=JSON.parse(localStorage.getItem(ceremonyUsedKey)||'{}')||{}}catch{ceremonyUsed={}}
 const ceremonyTracks={};
 // iOS Safari negeert vaak HTMLMediaElement.volume. Gebruik daarom Web Audio GainNode.
-let ceremonyAudioContext=null, ceremonyGain=null;
+let ceremonyAudioContext=null, ceremonyGain=null, ceremonyConnectedAudio=null;
+const ceremonyAudioNodes=new WeakMap();
 function ensureCeremonyGain(){
- if(ceremonyGain)return ceremonyGain;
+ const currentAudio=audio;
  const Context=window.AudioContext||window.webkitAudioContext;
  if(!Context)throw new Error('Web Audio wordt niet ondersteund op dit toestel.');
- ceremonyAudioContext=new Context();
- const node=ceremonyAudioContext.createMediaElementSource(audio);
- ceremonyGain=ceremonyAudioContext.createGain();
- node.connect(ceremonyGain);ceremonyGain.connect(ceremonyAudioContext.destination);
- audio.addEventListener('play',()=>{
-  if(source!=='ceremony'){activeCeremonyKey=null;}
-  ceremonyGain.gain.value=masterCeremonyVolume();
- });
+ if(!ceremonyAudioContext)ceremonyAudioContext=new Context();
+ if(!ceremonyAudioNodes.has(currentAudio)){
+  const sourceNode=ceremonyAudioContext.createMediaElementSource(currentAudio);
+  const gainNode=ceremonyAudioContext.createGain();
+  sourceNode.connect(gainNode);gainNode.connect(ceremonyAudioContext.destination);
+  ceremonyAudioNodes.set(currentAudio,gainNode);
+ }
+ ceremonyConnectedAudio=currentAudio;
+ ceremonyGain=ceremonyAudioNodes.get(currentAudio);
+ ceremonyGain.gain.setValueAtTime(masterCeremonyVolume(),ceremonyAudioContext.currentTime);
  return ceremonyGain;
 }
 // Eén masterwaarde voor alle ceremoniejingles, ook na een overgang.
@@ -35,7 +38,7 @@ function setMasterCeremonyVolume(value){
   const out=document.getElementById(id==='volume'?'volumeValue':id+'Value');
   if(out)out.textContent=masterVolumePercent+'%';
  });
- if(ceremonyGain)ceremonyGain.gain.value=masterCeremonyVolume();
+ if(ceremonyConnectedAudio===audio && ceremonyGain)ceremonyGain.gain.setValueAtTime(masterCeremonyVolume(),ceremonyAudioContext.currentTime);
  // Bestaande algemene volume-instelling blijft gekoppeld.
  if(typeof audio!=='undefined'&&audio)audio.volume=1; // Alleen GainNode regelt de uitgang, niet tweemaal dempen.
 }
@@ -72,6 +75,7 @@ async function restoreCeremony(){
   audio.volume=1; // Mastervolume loopt uitsluitend via de GainNode.
   applyCeremonyVolume(key);
   await audio.play();
+  ensureCeremonyGain(); // Ook na wissel van speler of audio-element mastervolume toepassen.
   ceremonyUsed[key]=true;
   try{localStorage.setItem(ceremonyUsedKey,JSON.stringify(ceremonyUsed))}catch{}
   ceremonyPaint(key);
