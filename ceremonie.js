@@ -1,6 +1,7 @@
 // Vier eenmalige wedstrijdgeluiden; muziek wordt lokaal in IndexedDB opgeslagen.
 const ceremonyKeys=['TUNE','UIT','THUIS','START'];
 const ceremonyUsedKey='bocholt-ceremony-used-v1';
+let activeCeremonyKey=null;
 let ceremonyUsed={};try{ceremonyUsed=JSON.parse(localStorage.getItem(ceremonyUsedKey)||'{}')||{}}catch{ceremonyUsed={}}
 const ceremonyTracks={};
 function ceremonyPaint(key){
@@ -21,8 +22,8 @@ async function restoreCeremony(){
  const track=ceremonyTracks[key];
  if(!track){$('ceremonyStatus').textContent=key+': kies eerst een audiobestand bij Muziek voorbereiden.';return}
  try{
-  prepareNext();source='ceremony';audio.src=URL.createObjectURL(track.blob);
-  audio.volume=Number(key==='UIT'?$('uitVolume').value:$('volume').value)/100;
+  prepareNext();source='ceremony';activeCeremonyKey=key;audio.src=URL.createObjectURL(track.blob);
+  audio.volume=Number(key==='UIT'?$('uitVolume').value:key==='THUIS'?$('thuisVolume').value:$('volume').value)/100;
   await audio.play();
   ceremonyUsed[key]=true;
   try{localStorage.setItem(ceremonyUsedKey,JSON.stringify(ceremonyUsed))}catch{}
@@ -87,7 +88,8 @@ function showUitAwayPlayers(){
   $('thuisSheet').addEventListener('click',e=>{if(e.target===$('thuisSheet'))$('thuisSheet').hidden=true});
 $('nextUitPlayers').onclick=()=>{showUitAwayPlayers();$('uitSheet').hidden=true;$('uitPlayersSheet').hidden=false;updateUitStartButton();};
 $('playUitFromSheet').onclick=()=>playCeremonyTrack('UIT');
-$('uitVolume').oninput=()=>{$('uitVolumeValue').textContent=$('uitVolume').value+'%';if(source==='ceremony'&&!audio.paused)audio.volume=Number($('uitVolume').value)/100;};
+$('thuisVolume').oninput=()=>{$('thuisVolumeValue').textContent=$('thuisVolume').value+'%';if(source==='ceremony'&&activeCeremonyKey==='THUIS'&&!audio.paused)audio.volume=Number($('thuisVolume').value)/100;};
+$('uitVolume').oninput=()=>{$('uitVolumeValue').textContent=$('uitVolume').value+'%';if(source==='ceremony'&&activeCeremonyKey==='UIT'&&!audio.paused)audio.volume=Number($('uitVolume').value)/100;};
 $('closeUitPlayersSheet').onclick=()=>{$('uitPlayersSheet').hidden=true};
 $('uitPlayersSheet').addEventListener('click',e=>{if(e.target===$('uitPlayersSheet'))$('uitPlayersSheet').hidden=true});
 $('closeUitSheet').onclick=()=>{$('uitSheet').hidden=true};
