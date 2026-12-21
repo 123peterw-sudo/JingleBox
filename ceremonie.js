@@ -64,7 +64,7 @@ function showUitAwayPlayers(){
   const name=document.createElement('strong');name.textContent=(p.number?'#'+p.number+' · ':'')+p.name;
   row.append(name);
   const pronunciation=phonetics['away|'+p.number];
-  if(pronunciation?.phonetic){const sub=document.createElement('div');sub.style.cssText='font-size:.85em;color:#eab308;padding-left:12px';sub.textContent='Fonetisch: '+pronunciation.phonetic;row.append(sub)}
+  if(pronunciation?.phonetic){const sub=document.createElement('div');sub.style.cssText='font-size:.92em;color:#eab308;padding-left:12px';sub.textContent='Fonetisch: '+pronunciation.phonetic;row.append(sub)}
   box.append(row);
  }
 }
@@ -77,7 +77,7 @@ function showUitAwayPlayers(){
     const row=document.createElement('div');row.style.marginBottom='9px';
     const name=document.createElement('strong');name.textContent='#'+p.number+' · '+p.name;row.append(name);
     const phonetic=phonetics['home|'+p.number]?.phonetic;
-    if(phonetic){const sub=document.createElement('div');sub.style.cssText='color:#eab308;font-size:.85em;padding-left:12px';sub.textContent='Fonetisch: '+phonetic;row.append(sub)}
+    if(phonetic){const sub=document.createElement('div');sub.style.cssText='color:#eab308;font-size:.92em;padding-left:12px';sub.textContent='Fonetisch: '+phonetic;row.append(sub)}
     box.append(row);
    }
   }
