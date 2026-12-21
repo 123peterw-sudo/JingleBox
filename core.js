@@ -18,7 +18,7 @@ function render(){ $('homeScore').textContent=state.home;$('awayScore').textCont
 
 // Centrale mastervolumeregeling: dezelfde instelling voor iedere nieuwe speler.
 const MASTER_VOLUME_KEY='jinglebox-master-volume-v1';
-const MASTER_VOLUME_IDS=['volume','tuneVolume','uitVolume','thuisVolume','startVolume','pauseVolume'];
+const MASTER_VOLUME_IDS=['volume','tuneVolume','uitVolume','thuisVolume','startVolume','pauseVolume','jinglesVolume','sticoVolume','loopsVolume'];
 let masterVolumeValue=Number(localStorage.getItem(MASTER_VOLUME_KEY));
 if(!Number.isFinite(masterVolumeValue))masterVolumeValue=100;
 masterVolumeValue=Math.max(0,Math.min(100,masterVolumeValue));

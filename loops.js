@@ -13,7 +13,7 @@ function playGoalLoop(){
  const index=loopShuffle?randomUnplayed('loops'):Math.min(selectedLoop,loopFiles.length-1);
  const track=loopFiles[index];usedLoops.add(index);saveUsed();drawLoops();
  prepareNext();source='loops';audio.src=track.url;audio.loop=false;
- audio.volume=Number($('volume').value)/100;
+ audio.volume=1;connectMasterAudio(audio);
  audio.play().then(()=>{$('loopStatus').textContent='Goal loop speelt: '+track.name}).catch(e=>{$('loopStatus').textContent='Goal loop kon niet starten: '+e.message});
 }
 $('loopFiles').onchange=async e=>{
