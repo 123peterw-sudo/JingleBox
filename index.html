@@ -1,11 +1,23 @@
 <!DOCTYPE html>
 
-<html lang="nl"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#0f172a" name="theme-color"/><link href="manifest.json?v=20261221-1141" rel="manifest"/><title>SEZOENS ACHILLES BOCHOLT</title>
-<link href="styles.css?v=20261221-1141" rel="stylesheet"/><style>#overlayName{font-size:clamp(32px,8.5vw,78px);line-height:1.1;margin:10px 0 4px;overflow-wrap:anywhere}#overlayPhonetic{font-size:clamp(28px,7.5vw,64px);font-weight:800;line-height:1.15;color:#fef08a;margin:4px 0 14px;max-width:94vw;overflow-wrap:anywhere}#overlayPhonetic[hidden]{display:none!important}</style><style>nav{display:flex!important;flex-wrap:wrap!important;gap:5px!important;overflow:visible!important}nav button{flex:0 1 auto!important;min-width:0!important;padding:8px 10px!important;font-size:clamp(12px,3.4vw,16px)!important}#input .cols{gap:12px}#input .row{flex-wrap:wrap}</style><style>
+<html lang="nl"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#0f172a" name="theme-color"/><link href="manifest.json?v=20261221-1145" rel="manifest"/><title>SEZOENS ACHILLES BOCHOLT</title>
+<link href="styles.css?v=20261221-1145" rel="stylesheet"/><style>#overlayName{font-size:clamp(32px,8.5vw,78px);line-height:1.1;margin:10px 0 4px;overflow-wrap:anywhere}#overlayPhonetic{font-size:clamp(28px,7.5vw,64px);font-weight:800;line-height:1.15;color:#fef08a;margin:4px 0 14px;max-width:94vw;overflow-wrap:anywhere}#overlayPhonetic[hidden]{display:none!important}</style><style>nav{display:flex!important;flex-wrap:wrap!important;gap:5px!important;overflow:visible!important}nav button{flex:0 1 auto!important;min-width:0!important;padding:8px 10px!important;font-size:clamp(12px,3.4vw,16px)!important}#input .cols{gap:12px}#input .row{flex-wrap:wrap}</style><style>
 /* Tabbladen strikt gescheiden, ook wanneer styles.css .panel overschrijft */
 section.panel[hidden], #input[hidden], #match[hidden] { display:none !important; }
+</style><style>
+/* Grotere spelersknoppen, uitsluitend in MATCH */
+#match #homePlayers button, #match #awayPlayers button {
+ min-width: 108px !important; min-height: 62px !important;
+ padding: 10px 12px !important; font-size: 16px !important;
+ line-height: 1.25 !important; white-space: normal !important;
+ overflow-wrap: anywhere; touch-action: manipulation;
+}
+#match #homePlayers, #match #awayPlayers { gap: 8px !important; }
+@media (max-width: 430px) {
+ #match #homePlayers button, #match #awayPlayers button { min-width: 104px !important; min-height: 60px !important; }
+}
 </style></head><body>
-<header><h1>SEZOENS ACHILLES BOCHOLT</h1><div class="header-controls"><button aria-label="Vernieuwen" id="refresh" title="Vernieuwen">↻</button><small id="versionStamp"><span>21/12/26</span><span>11:41</span></small><button id="settingsToggle">⚙ Instellingen</button><button class="green" id="wake">Scherm</button></div></header>
+<header><h1>SEZOENS ACHILLES BOCHOLT</h1><div class="header-controls"><button aria-label="Vernieuwen" id="refresh" title="Vernieuwen">↻</button><small id="versionStamp"><span>21/12/26</span><span>11:45</span></small><button id="settingsToggle">⚙ Instellingen</button><button class="green" id="wake">Scherm</button></div></header>
 <div class="panel score"><button class="warn" id="fade">Fade-out</button><div><small id="homeLabel">Achilles</small><strong id="homeScore">0</strong></div><span>:</span><div><small id="awayLabel">Tegenstander</small><strong id="awayScore">0</strong></div><button class="danger" id="stop">STOP</button></div>
 <section class="panel" hidden="" id="settings"><h2>Instellingen</h2><div class="row"><label>Thuisploeg <input id="homeName" type="text"/></label><label>Uitploeg <input id="awayName" type="text"/></label></div><div class="row"><label>Fade-out (seconden) <input id="fadeSeconds" max="10" min="0" step="0.5" type="range" value="1"/><output id="fadeValue">1</output></label><label>Volume <input id="volume" max="100" min="0" type="range" value="100"/><output id="volumeValue">100%</output></label></div><p class="note">Jingles en spelers kun je hieronder toevoegen. Scores en spelers worden lokaal op dit toestel bewaard. Muziek wordt lokaal op dit toestel opgeslagen met IndexedDB. Wis geen websitegegevens als je de muziek wilt behouden.</p><button class="danger" id="reset">Nieuwe wedstrijd (scores en gespeelde muziek resetten)</button></section>
 <nav><button class="active" data-tab="jingles">Jingles</button><button data-tab="pause">Pauze</button><button data-tab="stico">Stico Girls</button><button data-tab="loops">Loops</button><button data-tab="match">MATCH</button><button data-tab="input">Input</button><button data-tab="overview">Overzicht</button></nav>
@@ -18,14 +30,14 @@ section.panel[hidden], #input[hidden], #match[hidden] { display:none !important;
 <div aria-labelledby="tuneSheetTitle" aria-modal="true" class="tune-sheet" hidden="" id="tuneSheet" role="dialog"><div class="tune-sheet-content"><h2 id="tuneSheetTitle">Geachte dames en heren, beste toeschouwers,</h2><p>In de geest van eerlijkheid en met betrekking tot alle atleten, officials en scheidsrechters vragen wij u, de toeschouwers, om uw team op een eerlijke en sportieve manier te ondersteunen en een positieve sfeer te creëren voor handbal.</p><button class="green" id="playTuneFromSheet" type="button">▶ START JINGLE</button> <button id="closeTuneSheet" type="button">Sluiten</button></div></div>
 <div aria-labelledby="uitSheetTitle" aria-modal="true" class="tune-sheet" hidden="" id="uitSheet" role="dialog"><div class="tune-sheet-content"><h2 id="uitSheetTitle">Voorstelling wedstrijdofficials</h2><div class="row" style="margin:12px 0;gap:10px"><button class="green" id="playUitFromSheet" type="button">▶ START JINGLE</button><button id="closeUitSheet" type="button">Sluiten</button></div><div id="uitOfficialsList" style="text-align:left;font-size:clamp(18px,4.5vw,28px);line-height:1.6;white-space:pre-wrap"></div><h3>Spelers bezoekers</h3><div id="uitAwayPlayers" style="text-align:left;line-height:1.5;font-size:clamp(16px,4vw,23px)"></div></div></div>
 <div aria-label="Doelpunt" aria-modal="true" class="overlay" hidden="" id="overlay" role="dialog"><div id="overlayTeam"></div><b id="overlayNumber"></b><h2 id="overlayName"></h2><div aria-label="Fonetisch" hidden="" id="overlayPhonetic"></div><p id="overlayTotal"></p><button id="closeOverlay">Sluiten</button></div>
-<script defer="" src="core.js?v=20261221-1141"></script>
-<script defer="" src="spelers.js?v=20261221-1141"></script>
-<script defer="" src="wedstrijdoverzicht.js?v=20261221-1141"></script>
-<script defer="" src="instellingen.js?v=20261221-1141"></script>
-<script defer="" src="jingles.js?v=20261221-1141"></script>
-<script defer="" src="pauze.js?v=20261221-1141"></script>
-<script defer="" src="stico-girls.js?v=20261221-1141"></script>
-<script defer="" src="opslag.js?v=20261221-1141"></script>
-<script defer="" src="loops.js?v=20261221-1141"></script>
-<script defer="" src="ceremonie.js?v=20261221-1141"></script>
-<script defer="" src="start.js?v=20261221-1141"></script><script defer="" src="csv-import.js?v=20261221-1141"></script><script defer="" src="top3.js?v=20261221-1141"></script><script defer="" src="fonetisch.js?v=20261221-1141"></script><script defer="" src="ceremonie-reset.js?v=20261221-1141"></script><script defer="" src="officials.js?v=20261221-1141"></script><script defer="" src="fairplay.js?v=20261221-1141"></script><script defer="True" src="minpunt.js?v=20261221-1141"></script><script defer="True" src="input-nav.js?v=20261221-1141"></script><script defer="True" src="input-spelerscontrole.js?v=20261221-1141"></script><script defer="True" src="club-bezoekers.js?v=20261221-1141"></script></body></html>
+<script defer="" src="core.js?v=20261221-1145"></script>
+<script defer="" src="spelers.js?v=20261221-1145"></script>
+<script defer="" src="wedstrijdoverzicht.js?v=20261221-1145"></script>
+<script defer="" src="instellingen.js?v=20261221-1145"></script>
+<script defer="" src="jingles.js?v=20261221-1145"></script>
+<script defer="" src="pauze.js?v=20261221-1145"></script>
+<script defer="" src="stico-girls.js?v=20261221-1145"></script>
+<script defer="" src="opslag.js?v=20261221-1145"></script>
+<script defer="" src="loops.js?v=20261221-1145"></script>
+<script defer="" src="ceremonie.js?v=20261221-1145"></script>
+<script defer="" src="start.js?v=20261221-1145"></script><script defer="" src="csv-import.js?v=20261221-1145"></script><script defer="" src="top3.js?v=20261221-1145"></script><script defer="" src="fonetisch.js?v=20261221-1145"></script><script defer="" src="ceremonie-reset.js?v=20261221-1145"></script><script defer="" src="officials.js?v=20261221-1145"></script><script defer="" src="fairplay.js?v=20261221-1145"></script><script defer="True" src="minpunt.js?v=20261221-1145"></script><script defer="True" src="input-nav.js?v=20261221-1145"></script><script defer="True" src="input-spelerscontrole.js?v=20261221-1145"></script><script defer="True" src="club-bezoekers.js?v=20261221-1145"></script></body></html>
