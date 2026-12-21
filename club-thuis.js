@@ -1,11 +1,15 @@
-// Synchroniseer de thuisclub met de bestaande wedstrijdinstellingen.
+// Club THUIS is read-only in Input; the settings field is the sole editor.
 (()=>{
- const input=document.getElementById('homeClubInput');
- const original=document.getElementById('homeName');
- if(!input)return;
- function sync(){input.value=(typeof state!=='undefined'&&state.homeName)||original?.value||'Sezoens Achilles Bocholt';}
- function apply(value){value=value.trim();if(!value)return;input.value=value;if(original){original.value=value;original.dispatchEvent(new Event('change',{bubbles:true}));}else if(typeof state!=='undefined'){state.homeName=value;if(typeof render==='function')render();}}
- sync();input.addEventListener('change',()=>apply(input.value));
+ const hidden=document.getElementById('homeClubInput');
+ const label=document.getElementById('homeClubDisplay');
+ const settings=document.getElementById('homeName');
+ if(!hidden||!label)return;
+ function sync(){
+  const name=(typeof state!=='undefined'&&state.homeName)||settings?.value||'Achilles';
+  hidden.value=name;label.textContent=name;
+ }
+ sync();
+ settings?.addEventListener('change',()=>queueMicrotask(sync));
  document.querySelector('nav [data-tab="input"]')?.addEventListener('click',()=>queueMicrotask(sync));
- original?.addEventListener('change',()=>queueMicrotask(sync));
+ window.addEventListener('storage',sync);
 })();
