@@ -12,6 +12,7 @@ function ceremonyPaint(key){
  button.disabled=false;
  button.setAttribute('aria-disabled',String(!!ceremonyUsed[key]||(key!=='TUNE'&&key!=='UIT'&&!track))); 
  button.className=ceremonyUsed[key]?'danger':track?'green':'purple';
+ button.textContent=key+(ceremonyUsed[key]?' · GEBRUIKT':'');
  button.title=ceremonyUsed[key]?'Gebruikt tot nieuwe wedstrijd':track?'Afspelen: '+track.name:'Kies eerst een bestand';
 
 }
@@ -35,6 +36,8 @@ async function restoreCeremony(){
   $('ceremonyStatus').textContent=key+' afgespeeld; opnieuw beschikbaar na Nieuwe wedstrijd.';
   if(key==='TUNE')updateTuneStartButton();
   if(key==='UIT')updateUitStartButton();
+  if(key==='THUIS')updateThuisStartButton();
+  if(key==='START'){const b=$('playStartFromSheet');b.disabled=true;b.textContent='Jingle reeds gebruikt';}
  }catch(err){$('ceremonyStatus').textContent='Afspelen mislukt: '+err.message}
 }
 function updateTuneStartButton(){
