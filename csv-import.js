@@ -66,27 +66,43 @@ for(const [id,side] of [['importHomeCsv','home'],['importAwayCsv','away']]){
  });
 }
 
-function exportCSV(side){
+async function exportCSV(side){
  const box=document.getElementById(side+'Players');
  if(!box)throw new Error('Spelerslijst niet gevonden.');
  const rows=[];
- box.querySelectorAll('button').forEach(b=>{
-  const n=b.querySelector('b')?.textContent?.trim();
-  if(!n||!/^\d+$/.test(n))return;
-  const small=Array.from(b.querySelectorAll('small'));
-  const name=(small[0]?.textContent||b.textContent.replace(n,'')).trim();
-  if(name)rows.push([Number(n),name]);
+ box.querySelectorAll('button').forEach(button=>{
+  const text=button.innerText||button.textContent||'';
+  const numberNode=button.querySelector('b,.rugnummer-groot,[data-number]');
+  const numberText=numberNode?.textContent?.trim()||text.trim();
+  const match=numberText.match(/^\s*(\d{1,3})\b/);
+  if(!match)return;
+  const number=Number(match[1]);
+  const nameNode=button.querySelector('.speler-subnaam,[data-name],small');
+  let name=nameNode?.textContent?.trim()||'';
+  if(!name){name=text.replace(/^\s*\d{1,3}\b/,'').replace(/\b\d+\s*(?:goals|doelpunten)\b/gi,'').trim()}
+  if(name)rows.push([number,name]);
  });
  rows.sort((a,b)=>a[0]-b[0]);
- if(!rows.length){alert('Geen spelers om te exporteren.');return}
+ if(!rows.length){alert('Geen spelers gevonden om te exporteren. Controleer of de spelersknoppen zichtbaar zijn.');return}
  const quote=v=>'"'+String(v).replace(/"/g,'""')+'"';
  const content='\uFEFFrugnummer;naam\r\n'+rows.map(([n,name])=>n+';'+quote(name)).join('\r\n')+'\r\n';
- const blob=new Blob([content],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob);
- const a=document.createElement('a');a.href=url;a.download=side==='home'?'Achilles_spelers.csv':'Bezoekers_spelers.csv';
- document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+ const blob=new Blob([content],{type:'text/csv;charset=utf-8'});
+ const filename=side==='home'?'Achilles_spelers.csv':'Bezoekers_spelers.csv';
+ // Native share sheet works on supported iPhones; browser download is the fallback.
+ if(navigator.canShare&&navigator.share){
+  const file=new File([blob],filename,{type:'text/csv'});
+  if(navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:filename});return}
+   catch(e){if(e.name==='AbortError')return;console.warn('Delen niet mogelijk',e)}
+  }
+ }
+ const url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download=filename;link.style.display='none';
+ document.body.appendChild(link);link.click();
+ setTimeout(()=>{link.remove();URL.revokeObjectURL(url)},60000);
 }
 for(const [id,side] of [['exportHomeCsv','home'],['exportAwayCsv','away']]){
- document.getElementById(id)?.addEventListener('click',()=>{try{exportCSV(side)}catch(e){alert('CSV-export mislukt: '+e.message)}});
+ document.getElementById(id)?.addEventListener('click',async()=>{try{await exportCSV(side)}catch(e){alert('CSV-export mislukt: '+e.message)}});
 }
 
 })();
