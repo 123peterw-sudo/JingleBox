@@ -37,14 +37,14 @@ function setMasterCeremonyVolume(value){
  });
  if(ceremonyGain)ceremonyGain.gain.value=masterCeremonyVolume();
  // Bestaande algemene volume-instelling blijft gekoppeld.
- if(typeof audio!=='undefined'&&audio)audio.volume=masterCeremonyVolume();
+ if(typeof audio!=='undefined'&&audio)audio.volume=1; // Alleen GainNode regelt de uitgang, niet tweemaal dempen.
 }
 function applyCeremonyVolume(){setMasterCeremonyVolume(masterVolumePercent);}
 window.addEventListener('DOMContentLoaded',()=>{
  setMasterCeremonyVolume(masterVolumePercent);
  masterVolumeIds.forEach(id=>{
   const el=document.getElementById(id);if(!el)return;
-  el.addEventListener('input',()=>setMasterCeremonyVolume(el.value));
+  el.addEventListener('input',event=>setMasterCeremonyVolume(event.target.value));
  });
 });
 
@@ -69,7 +69,7 @@ async function restoreCeremony(){
   prepareNext();source='ceremony';activeCeremonyKey=key;audio.src=URL.createObjectURL(track.blob);
   ensureCeremonyGain();
   await ceremonyAudioContext.resume();
-  audio.volume=masterCeremonyVolume(); // Mastervolume blijft behouden bij volgende jingle.
+  audio.volume=1; // Mastervolume loopt uitsluitend via de GainNode.
   applyCeremonyVolume(key);
   await audio.play();
   ceremonyUsed[key]=true;
@@ -136,13 +136,13 @@ function showUitAwayPlayers(){
 $('nextUitPlayers').onclick=()=>{showUitAwayPlayers();$('uitSheet').hidden=true;$('uitPlayersSheet').hidden=false;updateUitStartButton();};
 $('playUitFromSheet').onclick=()=>playCeremonyTrack('UIT');
 for(const [key,id] of [['TUNE','tune'],['START','start']]){
- $(id+'Volume').oninput=()=>{$(id+'VolumeValue').textContent=$(id+'Volume').value+'%';applyCeremonyVolume(key);};
+ // De centrale mastervolume-listener verwerkt deze schuifregelaar.
 }
 $('playStartFromSheet').onclick=()=>playCeremonyTrack('START');
 $('closeStartSheet').onclick=()=>{$('startSheet').hidden=true};
 $('startSheet').addEventListener('click',e=>{if(e.target===$('startSheet'))$('startSheet').hidden=true});
-$('thuisVolume').oninput=()=>{$('thuisVolumeValue').textContent=$('thuisVolume').value+'%';applyCeremonyVolume('THUIS');};
-$('uitVolume').oninput=()=>{$('uitVolumeValue').textContent=$('uitVolume').value+'%';applyCeremonyVolume('UIT');};
+// Centrale mastervolume-listener regelt deze schuif.
+// Centrale mastervolume-listener regelt deze schuif.
 $('closeUitPlayersSheet').onclick=()=>{$('uitPlayersSheet').hidden=true};
 $('uitPlayersSheet').addEventListener('click',e=>{if(e.target===$('uitPlayersSheet'))$('uitPlayersSheet').hidden=true});
 $('closeUitSheet').onclick=()=>{$('uitSheet').hidden=true};
