@@ -30,9 +30,10 @@ for(const key of ceremonyKeys){
  };
  const btn=$('ceremony'+key);
  btn.onclick=async()=>{
+  // TUNE's announcement remains accessible, even after its one-time audio was used.
+  if(key==='TUNE'){$('tuneSheet').hidden=false;$('closeTuneSheet').focus()}
   if(ceremonyUsed[key]||(key!=='TUNE'&&!ceremonyTracks[key]))return;
   const track=ceremonyTracks[key];
-  if(key==='TUNE'){$('tuneSheet').hidden=false;$('closeTuneSheet').focus()}
   try{
    if(track){prepareNext();source='ceremony';audio.src=URL.createObjectURL(track.blob);audio.volume=Number($('volume').value)/100;await audio.play()}ceremonyUsed[key]=true;try{localStorage.setItem(ceremonyUsedKey,JSON.stringify(ceremonyUsed))}catch{}
    ceremonyPaint(key);$('ceremonyStatus').textContent=key+(track?' afgespeeld':' geopend')+'; beschikbaar na Nieuwe wedstrijd.';
