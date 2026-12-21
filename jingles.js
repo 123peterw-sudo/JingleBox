@@ -21,7 +21,7 @@ function prepareNext(){
  drawAudio();drawPause();drawStico();
 }
 
-$('fade').onclick=()=>{clearInterval(fadeTimer);if(audio.paused)return;const duration=Number($('fadeSeconds').value)*1000,start=performance.now(),initialVolume=audio.volume;if(duration===0){stop();return}fadeTimer=setInterval(()=>{const progress=Math.min(1,(performance.now()-start)/duration);audio.volume=initialVolume*(1-progress);if(progress>=1){stop();audio.volume=1}},40)};
+$('fade').onclick=()=>{clearInterval(fadeTimer);if(audio.paused)return;const duration=Number($('fadeSeconds').value)*1000,start=performance.now(),initialVolume=audio.volume;if(duration===0){stop();return}fadeTimer=setInterval(()=>{const progress=Math.min(1,(performance.now()-start)/duration);audio.volume=initialVolume*(1-progress);if(progress>=1){audio.volume=0;stop()}},40)};
 $('fadeSeconds').oninput=e=>$('fadeValue').textContent=e.target.value;
 $('volume').oninput=e=>setMasterVolume(e.target.value);
 $('audioFiles').onchange=async e=>{await importMusic('jingles',e.target.files);e.target.value=''};
