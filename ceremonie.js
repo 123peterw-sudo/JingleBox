@@ -15,19 +15,38 @@ function ensureCeremonyGain(){
  ceremonyGain=ceremonyAudioContext.createGain();
  node.connect(ceremonyGain);ceremonyGain.connect(ceremonyAudioContext.destination);
  audio.addEventListener('play',()=>{
-  if(source!=='ceremony'){activeCeremonyKey=null;ceremonyGain.gain.value=1;}
+  if(source!=='ceremony'){activeCeremonyKey=null;}
+  ceremonyGain.gain.value=masterCeremonyVolume();
  });
  return ceremonyGain;
 }
-function ceremonyVolume(key){
- const ids={TUNE:'tuneVolume',UIT:'uitVolume',THUIS:'thuisVolume',START:'startVolume'};
- return Math.max(0,Math.min(1,Number($(ids[key]).value)/100));
+// Eén masterwaarde voor alle ceremoniejingles, ook na een overgang.
+const masterVolumeKey='jinglebox-master-volume-v1';
+const masterVolumeIds=['tuneVolume','uitVolume','thuisVolume','startVolume','volume'];
+let masterVolumePercent=Number(localStorage.getItem(masterVolumeKey));
+if(!Number.isFinite(masterVolumePercent)||!localStorage.getItem(masterVolumeKey))masterVolumePercent=100;
+masterVolumePercent=Math.max(0,Math.min(100,masterVolumePercent));
+function masterCeremonyVolume(){return masterVolumePercent/100;}
+function setMasterCeremonyVolume(value){
+ masterVolumePercent=Math.max(0,Math.min(100,Number(value)||0));
+ try{localStorage.setItem(masterVolumeKey,String(masterVolumePercent));}catch{}
+ masterVolumeIds.forEach(id=>{
+  const el=document.getElementById(id);if(el)el.value=String(masterVolumePercent);
+  const out=document.getElementById(id==='volume'?'volumeValue':id+'Value');
+  if(out)out.textContent=masterVolumePercent+'%';
+ });
+ if(ceremonyGain)ceremonyGain.gain.value=masterCeremonyVolume();
+ // Bestaande algemene volume-instelling blijft gekoppeld.
+ if(typeof audio!=='undefined'&&audio)audio.volume=masterCeremonyVolume();
 }
-function applyCeremonyVolume(key){
- if(source==='ceremony'&&activeCeremonyKey===key&&ceremonyGain){
-  ceremonyGain.gain.value=ceremonyVolume(key);
- }
-}
+function applyCeremonyVolume(){setMasterCeremonyVolume(masterVolumePercent);}
+window.addEventListener('DOMContentLoaded',()=>{
+ setMasterCeremonyVolume(masterVolumePercent);
+ masterVolumeIds.forEach(id=>{
+  const el=document.getElementById(id);if(!el)return;
+  el.addEventListener('input',()=>setMasterCeremonyVolume(el.value));
+ });
+});
 
 function ceremonyPaint(key){
  const button=$('ceremony'+key),track=ceremonyTracks[key];
@@ -50,7 +69,7 @@ async function restoreCeremony(){
   prepareNext();source='ceremony';activeCeremonyKey=key;audio.src=URL.createObjectURL(track.blob);
   ensureCeremonyGain();
   await ceremonyAudioContext.resume();
-  audio.volume=1; // GainNode bepaalt de werkelijke jingle-output, ook op iPhone.
+  audio.volume=masterCeremonyVolume(); // Mastervolume blijft behouden bij volgende jingle.
   applyCeremonyVolume(key);
   await audio.play();
   ceremonyUsed[key]=true;
