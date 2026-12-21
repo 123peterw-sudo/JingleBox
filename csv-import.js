@@ -65,4 +65,28 @@ for(const [id,side] of [['importHomeCsv','home'],['importAwayCsv','away']]){
   try{await importCSV(side,file)}catch(err){alert('CSV-import mislukt: '+err.message)}finally{input.value=''}
  });
 }
+
+function exportCSV(side){
+ const box=document.getElementById(side+'Players');
+ if(!box)throw new Error('Spelerslijst niet gevonden.');
+ const rows=[];
+ box.querySelectorAll('button').forEach(b=>{
+  const n=b.querySelector('b')?.textContent?.trim();
+  if(!n||!/^\d+$/.test(n))return;
+  const small=Array.from(b.querySelectorAll('small'));
+  const name=(small[0]?.textContent||b.textContent.replace(n,'')).trim();
+  if(name)rows.push([Number(n),name]);
+ });
+ rows.sort((a,b)=>a[0]-b[0]);
+ if(!rows.length){alert('Geen spelers om te exporteren.');return}
+ const quote=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ const content='\uFEFFrugnummer;naam\r\n'+rows.map(([n,name])=>n+';'+quote(name)).join('\r\n')+'\r\n';
+ const blob=new Blob([content],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download=side==='home'?'Achilles_spelers.csv':'Bezoekers_spelers.csv';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+for(const [id,side] of [['exportHomeCsv','home'],['exportAwayCsv','away']]){
+ document.getElementById(id)?.addEventListener('click',()=>{try{exportCSV(side)}catch(e){alert('CSV-export mislukt: '+e.message)}});
+}
+
 })();
