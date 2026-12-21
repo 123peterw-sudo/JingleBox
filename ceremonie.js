@@ -46,7 +46,7 @@ function updateTuneStartButton(){
 }
 $('playTuneFromSheet').onclick=()=>playCeremonyTrack('TUNE');
 function updateUitStartButton(){
- for(const id of ['playUitFromSheet','playUitFromOfficials']){
+ for(const id of ['playUitFromOfficials']){
   const button=$(id);if(!button)continue;
   button.disabled=!!ceremonyUsed.UIT||!ceremonyTracks.UIT;
   button.textContent=ceremonyUsed.UIT?'Jingle reeds gebruikt':!ceremonyTracks.UIT?'Geen UIT-jingle geladen':'▶ START JINGLE';
@@ -99,7 +99,7 @@ function showUitAwayPlayers(){
   $('closeThuisSheet').onclick=()=>{$('thuisSheet').hidden=true};
   $('thuisSheet').addEventListener('click',e=>{if(e.target===$('thuisSheet'))$('thuisSheet').hidden=true});
 $('nextUitPlayers').onclick=()=>{showUitAwayPlayers();$('uitSheet').hidden=true;$('uitPlayersSheet').hidden=false;updateUitStartButton();};
-$('playUitFromSheet').onclick=()=>playCeremonyTrack('UIT');
+
 for(const [key,id] of [['TUNE','tune'],['START','start']]){
  // De centrale mastervolume-listener verwerkt deze schuifregelaar.
 }
