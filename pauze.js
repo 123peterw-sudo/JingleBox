@@ -8,10 +8,12 @@ $('pauseNext').onclick=()=>{if(pauseFiles.length)playPause(pauseShuffle?randomUn
 // Verplaatsmodus: tik eerst op de te verplaatsen knop, daarna op de bestemming.
 const moveMode={jingles:false,pause:false,stico:false},moveStart={jingles:null,pause:null,stico:null};
 for(const category of ['jingles','pause','stico']){
- $('move-'+category).onclick=()=>{
+ const moveButton=$('move-'+category);
+ if(!moveButton)continue;
+ moveButton.onclick=()=>{
   moveMode[category]=!moveMode[category];moveStart[category]=null;
-  $('move-'+category).textContent='Verplaats: '+(moveMode[category]?'aan':'uit');
-  $('move-'+category).className=moveMode[category]?'green':'warn';
+  moveButton.textContent='Verplaats: '+(moveMode[category]?'aan':'uit');
+  moveButton.className=moveMode[category]?'green':'warn';
   drawAudio();drawPause();drawStico();
  };
 }
@@ -19,6 +21,7 @@ function selectMove(category,index){
  if(moveStart[category]===null){moveStart[category]=index;$(statusId[category]).textContent='Tik nu op de gewenste nieuwe positie.';return}
  const from=moveStart[category];moveStart[category]=null;
  if(from!==index)reorderMusic(category,from,index);
+ else $(statusId[category]).textContent='Kies een andere positie om te verplaatsen.';
 }
 async function reorderMusic(category,from,to){
  const status=$(statusId[category]);
