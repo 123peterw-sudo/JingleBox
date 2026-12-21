@@ -143,3 +143,18 @@ updateTuneStartButton();updateUitStartButton();
 restoreCeremony();
 
 $('closeTuneSheet').onclick=()=>{$('tuneSheet').hidden=true};
+
+// Ceremony sequence: TUNE -> UIT officials -> UIT players -> THUIS -> START.
+// NEXT navigates only; it never starts a jingle automatically.
+function ceremonyNext(fromId,toId,openKey){
+ const next=$(fromId);
+ if(!next)return;
+ next.addEventListener('click',()=>{
+  $(toId).hidden=true;
+  if(openKey){$('ceremony'+openKey).click();}
+ });
+}
+ceremonyNext('nextTuneSheet','tuneSheet','UIT');
+ceremonyNext('nextUitSheet','uitPlayersSheet','THUIS');
+ceremonyNext('nextThuisSheet','thuisSheet','START');
+$('nextStartSheet').addEventListener('click',()=>{$('startSheet').hidden=true});
