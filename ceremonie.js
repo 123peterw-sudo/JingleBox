@@ -23,7 +23,7 @@ async function restoreCeremony(){
  if(!track){$('ceremonyStatus').textContent=key+': kies eerst een audiobestand bij Muziek voorbereiden.';return}
  try{
   prepareNext();source='ceremony';activeCeremonyKey=key;audio.src=URL.createObjectURL(track.blob);
-  audio.volume=Number(key==='UIT'?$('uitVolume').value:key==='THUIS'?$('thuisVolume').value:$('volume').value)/100;
+  audio.volume=Number(key==='UIT'?$('uitVolume').value:key==='THUIS'?$('thuisVolume').value:key==='TUNE'?$('tuneVolume').value:key==='START'?$('startVolume').value:$('volume').value)/100;
   await audio.play();
   ceremonyUsed[key]=true;
   try{localStorage.setItem(ceremonyUsedKey,JSON.stringify(ceremonyUsed))}catch{}
@@ -88,6 +88,12 @@ function showUitAwayPlayers(){
   $('thuisSheet').addEventListener('click',e=>{if(e.target===$('thuisSheet'))$('thuisSheet').hidden=true});
 $('nextUitPlayers').onclick=()=>{showUitAwayPlayers();$('uitSheet').hidden=true;$('uitPlayersSheet').hidden=false;updateUitStartButton();};
 $('playUitFromSheet').onclick=()=>playCeremonyTrack('UIT');
+for(const [key,id] of [['TUNE','tune'],['START','start']]){
+ $(id+'Volume').oninput=()=>{$(id+'VolumeValue').textContent=$(id+'Volume').value+'%';if(source==='ceremony'&&activeCeremonyKey===key&&!audio.paused)audio.volume=Number($(id+'Volume').value)/100;};
+}
+$('playStartFromSheet').onclick=()=>playCeremonyTrack('START');
+$('closeStartSheet').onclick=()=>{$('startSheet').hidden=true};
+$('startSheet').addEventListener('click',e=>{if(e.target===$('startSheet'))$('startSheet').hidden=true});
 $('thuisVolume').oninput=()=>{$('thuisVolumeValue').textContent=$('thuisVolume').value+'%';if(source==='ceremony'&&activeCeremonyKey==='THUIS'&&!audio.paused)audio.volume=Number($('thuisVolume').value)/100;};
 $('uitVolume').oninput=()=>{$('uitVolumeValue').textContent=$('uitVolume').value+'%';if(source==='ceremony'&&activeCeremonyKey==='UIT'&&!audio.paused)audio.volume=Number($('uitVolume').value)/100;};
 $('closeUitPlayersSheet').onclick=()=>{$('uitPlayersSheet').hidden=true};
@@ -115,7 +121,8 @@ for(const key of ceremonyKeys){
    return; // Opening officials sheet never starts music.
   }
     if(key==='THUIS'){showThuisPlayers();$('thuisSheet').hidden=false;updateThuisStartButton();return;}
-  if(ceremonyUsed[key]||!ceremonyTracks[key])return;
+  if(key==='START'){$('startSheet').hidden=false;$('playStartFromSheet').disabled=!!ceremonyUsed.START||!ceremonyTracks.START;$('playStartFromSheet').textContent=ceremonyUsed.START?'Jingle reeds gebruikt':!ceremonyTracks.START?'Geen START-jingle geladen':'▶ START JINGLE';return;}
+   if(ceremonyUsed[key]||!ceremonyTracks[key])return;
   await playCeremonyTrack(key);
  };
 
