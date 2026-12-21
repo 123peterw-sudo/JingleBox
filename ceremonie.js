@@ -73,13 +73,6 @@ $('closeUitSheet').onclick=()=>{$('uitSheet').hidden=true};
 $('uitSheet').addEventListener('click',e=>{if(e.target===$('uitSheet'))$('uitSheet').hidden=true});
 
 for(const key of ceremonyKeys){
-  try{const tracks=await readMusic('ceremony-'+key);if(tracks.length)ceremonyTracks[key]=tracks[0]}catch(e){console.warn('Geluid herstellen:',key,e)}
-  ceremonyPaint(key);
- }
- updateTuneStartButton();
- updateUitStartButton();
-}
-for(const key of ceremonyKeys){
  $('ceremonyFile'+key).onchange=async e=>{
   const file=e.target.files?.[0];e.target.value='';if(!file)return;
   if(!/\.(mp3|wav|ogg|m4a|aac|flac|opus)$/i.test(file.name)){$('ceremonyStatus').textContent='Kies een geldig audiobestand.';return}
@@ -102,6 +95,12 @@ for(const key of ceremonyKeys){
   await playCeremonyTrack(key);
  };
 
+}
+for(const key of ceremonyKeys){
+ try{const tracks=await readMusic('ceremony-'+key);if(tracks.length)ceremonyTracks[key]=tracks[0]}catch(e){console.warn('Geluid herstellen:',key,e)}
+ ceremonyPaint(key);
+}
+updateTuneStartButton();updateUitStartButton();
 }
 restoreCeremony();
 
