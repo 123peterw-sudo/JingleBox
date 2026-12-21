@@ -63,6 +63,7 @@ function showUitOfficials(){
 function showUitAwayPlayers(){
  const box=$('uitAwayPlayers');if(!box)return;
  box.replaceChildren();
+  const clubHeading=document.createElement('h3');clubHeading.textContent=state?.awayName||('Bezoekers');clubHeading.style.cssText='font-size:clamp(25px,6vw,36px);margin:8px 0 14px;color:#facc15;text-align:left';box.append(clubHeading);
  const players=(typeof state!=='undefined'&&Array.isArray(state.players?.away))?state.players.away:[];
  if(!players.length){box.textContent='Nog geen bezoekende spelers ingevoerd.';return;}
  let phonetics={};try{phonetics=JSON.parse(localStorage.getItem('jinglebox-phonetic-v1')||'{}')||{}}catch{}
@@ -77,6 +78,7 @@ function showUitAwayPlayers(){
 }
   function showThuisPlayers(){
    const box=$('thuisPlayersList');box.replaceChildren();
+  const clubHeading=document.createElement('h3');clubHeading.textContent=state?.homeName||('Thuisploeg');clubHeading.style.cssText='font-size:clamp(25px,6vw,36px);margin:8px 0 14px;color:#facc15;text-align:left';box.append(clubHeading);
    const players=Array.isArray(state?.players?.home)?[...state.players.home]:[];
    if(!players.length){box.textContent='Nog geen spelers ingevoerd.';return;}
    let phonetics={};try{phonetics=JSON.parse(localStorage.getItem('jinglebox-phonetic-v1')||'{}')||{}}catch{}
