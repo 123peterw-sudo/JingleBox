@@ -16,21 +16,27 @@ for(const side of ['home','away']){
   setTimeout(()=>{$(side+'Phonetic').value=''},0);
  },true);
 }
+// De GOAL-overlay gebruikt de meest recent opgeslagen fonetische tekst.
+// De officiële spelersnaam op de knoppen en in het wedstrijdverslag blijft intact.
 const overlay=$('overlay'),number=$('overlayNumber'),name=$('overlayName'),team=$('overlayTeam');
-let busy=false;
+let updating=false;
 function updateOverlay(){
- if(busy||!overlay||overlay.hidden)return;
+ if(updating||!overlay||overlay.hidden||!name)return;
  const num=number?.textContent?.trim();if(!num)return;
  const teamText=(team?.textContent||'').toLocaleLowerCase('nl');
  const homeName=($('homeLabel')?.textContent||'Achilles').toLocaleLowerCase('nl');
  const awayName=($('awayLabel')?.textContent||'Tegenstander').toLocaleLowerCase('nl');
  const side=teamText.includes(homeName)?'home':teamText.includes(awayName)?'away':null;
  if(!side)return;
- const entry=data[side+'|'+num];if(!entry?.phonetic)return;
- busy=true;
- // Only the full-screen goal message changes. Player buttons retain their official names.
+ let latest={};try{latest=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+ const entry=latest[side+'|'+num];
+ if(!entry?.phonetic)return;
+ if(name.textContent===entry.phonetic)return;
+ updating=true;
  name.textContent=entry.phonetic;
- busy=false;
+ updating=false;
 }
-if(overlay){new MutationObserver(updateOverlay).observe(overlay,{attributes:true,attributeFilter:['hidden','class'],childList:true,subtree:true,characterData:true});}
+if(overlay){
+ new MutationObserver(updateOverlay).observe(overlay,{attributes:true,attributeFilter:['hidden','class'],childList:true,subtree:true,characterData:true});
+}
 })();
