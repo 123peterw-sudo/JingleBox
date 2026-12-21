@@ -18,10 +18,11 @@ function parseCSV(text){
  const norm=x=>x.toLowerCase().replace(/[^a-z]/g,'');
  const h=rows[0].map(norm),ni=h.findIndex(x=>['rugnummer','nummer','number','nr'].includes(x)),pi=h.findIndex(x=>['naam','speler','name','player'].includes(x));
  const header=ni>=0&&pi>=0,items=[];
+ const ci=h.findIndex(x=>['club','clubnaam','ploeg','team'].includes(x)),fi=h.findIndex(x=>['fonetisch','phonetic'].includes(x));
  for(const r of rows.slice(header?1:0)){
   const num=(r[header?ni:0]||'').trim(),name=(r[header?pi:1]||'').trim();
   if(!num&&!name)continue;
-  items.push({num,name});
+  items.push({num,name,club:header&&ci>=0?(r[ci]||'').trim():'',phonetic:header&&fi>=0?(r[fi]||'').trim():''});
  }
  return items;
 }
@@ -40,22 +41,24 @@ async function importCSV(side,file){
   const n=Number(row.num);
   if(!/^\d+$/.test(row.num)||!Number.isInteger(n)||n<1||n>100||!row.name){invalid.push(row);continue}
   if(seen.has(n)){invalid.push(row);continue}
-  seen.add(n);valid.push({num:n,name:row.name});
+  seen.add(n);valid.push({num:n,name:row.name,club:row.club,phonetic:row.phonetic});
  }
  const existing=existingNumbers(side),newRows=valid.filter(r=>!existing.has(r.num));
  const duplicates=valid.length-newRows.length;
  const label=side==='home'?'Achilles':'bezoekers';
  if(!newRows.length){alert('Geen nieuwe spelers voor '+label+'. '+duplicates+' bestaand(e) rugnummer(s), '+invalid.length+' onvolledige/ongeldige rij(en).');return}
  if(!confirm('CSV '+label+': '+newRows.length+' spelers toevoegen? '+duplicates+' bestaande rugnummers overslaan; '+invalid.length+' ongeldige/onbekende nummers overslaan. Bestaande spelers blijven behouden.'))return;
+ const csvClub=side==='away'?(valid.find(r=>r.club)?.club||''):'';
  const num=document.getElementById(side+'Number'),name=document.getElementById(side+'Player'),add=document.getElementById('add'+(side==='home'?'Home':'Away'));
  if(!num||!name||!add)throw new Error('Spelersformulier ontbreekt.');
  let added=0,failed=0;
  for(const r of newRows.sort((a,b)=>a.num-b.num)){
   num.value=String(r.num);name.value=r.name;
   add.click();
-  if(existingNumbers(side).has(r.num))added++;else failed++;
+  if(existingNumbers(side).has(r.num)){added++;if(r.phonetic){try{const k='jinglebox-phonetic-v1',p=JSON.parse(localStorage.getItem(k)||'{}');p[side+'|'+r.num]={name:r.name,phonetic:r.phonetic};localStorage.setItem(k,JSON.stringify(p))}catch(e){console.warn(e)}}}else failed++;
  }
  num.value='';name.value='';
+ if(csvClub){const club=document.getElementById('awayClubInput');if(club){club.value=csvClub;club.dispatchEvent(new Event('change',{bubbles:true}))}}
  alert('CSV-import '+label+': '+added+' toegevoegd; '+duplicates+' dubbele rugnummers overgeslagen; '+invalid.length+' ongeldige/onbekende nummers overgeslagen; '+failed+' niet bevestigd.');
 }
 for(const [id,side] of [['importHomeCsv','home'],['importAwayCsv','away']]){
@@ -67,25 +70,13 @@ for(const [id,side] of [['importHomeCsv','home'],['importAwayCsv','away']]){
 }
 
 async function exportCSV(side){
- const box=document.getElementById(side+'Players');
- if(!box)throw new Error('Spelerslijst niet gevonden.');
- const rows=[];
- box.querySelectorAll('button').forEach(button=>{
-  const text=button.innerText||button.textContent||'';
-  const numberNode=button.querySelector('b,.rugnummer-groot,[data-number]');
-  const numberText=numberNode?.textContent?.trim()||text.trim();
-  const match=numberText.match(/^\s*(\d{1,3})\b/);
-  if(!match)return;
-  const number=Number(match[1]);
-  const nameNode=button.querySelector('.speler-subnaam,[data-name],small');
-  let name=nameNode?.textContent?.trim()||'';
-  if(!name){name=text.replace(/^\s*\d{1,3}\b/,'').replace(/\b\d+\s*(?:goals|doelpunten)\b/gi,'').trim()}
-  if(name)rows.push([number,name]);
- });
- rows.sort((a,b)=>a[0]-b[0]);
- if(!rows.length){alert('Geen spelers gevonden om te exporteren. Controleer of de spelersknoppen zichtbaar zijn.');return}
- const quote=v=>'"'+String(v).replace(/"/g,'""')+'"';
- const content='\uFEFFrugnummer;naam\r\n'+rows.map(([n,name])=>n+';'+quote(name)).join('\r\n')+'\r\n';
+ const players=(typeof state!=='undefined'&&Array.isArray(state.players?.[side]))?state.players[side]:[];
+ if(!players.length){alert('Geen spelers om te exporteren.');return}
+ const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const club=side==='home'?(typeof state!=='undefined'?state.homeName:'Achilles'):(document.getElementById('awayClubInput')?.value.trim()||(typeof state!=='undefined'?state.awayName:'')||'');
+ let phonetics={};try{phonetics=JSON.parse(localStorage.getItem('jinglebox-phonetic-v1')||'{}')||{}}catch{}
+ const rows=[...players].sort((a,b)=>Number(a.number)-Number(b.number));
+ const content='\uFEFFrugnummer;naam;fonetisch;club\r\n'+rows.map(p=>[p.number,p.name,phonetics[side+'|'+p.number]?.phonetic||'',club].map(quote).join(';')).join('\r\n')+'\r\n';
  const blob=new Blob([content],{type:'text/csv;charset=utf-8'});
  const filename=side==='home'?'Achilles_spelers.csv':'Bezoekers_spelers.csv';
  // Native share sheet works on supported iPhones; browser download is the fallback.
