@@ -49,15 +49,16 @@ function drawLoops(){
    if(loopDeleteBusy)return;
    selectedLoop=i;
    try{localStorage.setItem('bocholt-selected-loop',String(i))}catch{}
-   drawLoops();$('loopStatus').textContent='Geselecteerd: '+track.name;
+   playGoalLoop(i);
   });
   grid.append(b);
  });
 }
-function playGoalLoop(){
+function playGoalLoop(manualIndex=null){
  if(!loopFiles.length)return;
- const index=loopShuffle?randomUnplayed('loops'):Math.min(selectedLoop,loopFiles.length-1);
- const track=loopFiles[index];usedLoops.add(index);saveUsed();drawLoops();
+ const index=manualIndex!==null?manualIndex:(loopShuffle?randomUnplayed('loops'):Math.min(selectedLoop,loopFiles.length-1));
+ if(index<0||index>=loopFiles.length)return;
+  const track=loopFiles[index];usedLoops.add(index);saveUsed();drawLoops();
  prepareNext();source='loops';audio.src=track.url;audio.loop=false;
  audio.volume=1;connectMasterAudio(audio);
  audio.play().then(()=>{$('loopStatus').textContent='Goal loop speelt: '+track.name}).catch(e=>{$('loopStatus').textContent='Goal loop kon niet starten: '+e.message});
