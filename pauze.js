@@ -25,30 +25,40 @@ function selectMove(category,index){
  if(from!==index)reorderMusic(category,from,index);
  else $(statusId[category]).textContent='Kies een andere positie om te verplaatsen.';
 }
-async function reorderMusic(category,from,to){
- if(moveBusy[category])return;
- moveBusy[category]=true;
- const status=$(statusId[category]);
- try{
-  const tracks=await readMusic(category);
-  if(from<0||to<0||from>=tracks.length||to>=tracks.length)return;
-  const [item]=tracks.splice(from,1);tracks.splice(to,0,item);
-  await writeMusic(category,tracks);
-  const used=category==='jingles'?usedJingles:category==='pause'?usedPause:usedStico;
-  const oldIndices=Array.from({length:tracks.length},(_,i)=>i);
-  const [moved]=oldIndices.splice(from,1);oldIndices.splice(to,0,moved);
-  const updated=new Set();oldIndices.forEach((old,newIndex)=>{if(used.has(old))updated.add(newIndex)});
-  if(category==='jingles')usedJingles=updated;
-  else if(category==='pause')usedPause=updated;
-  else usedStico=updated;
-  saveUsed();setPlaylist(category,tracks);
-  status.textContent='Volgorde opgeslagen. Kies opnieuw een nummer om te verplaatsen.';
- }catch(e){console.error(e);status.textContent='Verplaatsen mislukt: '+(e.message||e.name)}
- finally{moveBusy[category]=false;moveStart[category]=null;}
-}
+  // Verplaats de volledige track (naam en audioblob) en bewaar exact dezelfde volgorde.
+  async function reorderMusic(category,from,to){
+   if(moveBusy[category])return;
+   moveBusy[category]=true;
+   const status=$(statusId[category]);
+   try{
+    const current=categoryList(category);
+    if(from<0||to<0||from>=current.length||to>=current.length)return;
+    const tracks=await readMusic(category);
+    // Stop bij een afwijkende lijst, anders kan een knop bij de verkeerde MP3 horen.
+    if(tracks.length!==current.length||tracks.some((t,i)=>t.name!==current[i].name)){
+     status.textContent='Muzieklijst gewijzigd. Vernieuw eerst de pagina.';return;
+    }
+    const oldIndices=tracks.map((_,i)=>i);
+    const [track]=tracks.splice(from,1);
+    tracks.splice(to,0,track);
+    const [oldIndex]=oldIndices.splice(from,1);
+    oldIndices.splice(to,0,oldIndex);
+    await writeMusic(category,tracks);
+    const used=categoryUsed(category);
+    const updated=new Set();
+    oldIndices.forEach((old,i)=>{if(used.has(old))updated.add(i)});
+    if(category==='jingles')usedJingles=updated;
+    else if(category==='pause')usedPause=updated;
+    else usedStico=updated;
+    saveUsed();
+    setPlaylist(category,tracks);
+    status.textContent='Knop en MP3 samen verplaatst en opgeslagen.';
+   }catch(e){console.error(e);status.textContent='Verplaatsen mislukt: '+(e.message||e.name)}
+   finally{moveBusy[category]=false;moveStart[category]=null}
+  }
 // Lang indrukken: bevestiging en definitief verwijderen uit IndexedDB.
 function attachMusicButton(button,category,index,playAction){
- let timer=null,held=false,active=false,moved=false,x=0,y=0,latestX=0,latestY=0;
+ let timer=null,held=false,active=false,moved=false,suppressClick=false,x=0,y=0,latestX=0,latestY=0;
  button.dataset.musicCategory=category;button.dataset.musicIndex=String(index);
  button.style.touchAction='none';
  const cancel=()=>{clearTimeout(timer);timer=null;active=false;button.style.outline=''};
@@ -67,6 +77,7 @@ function attachMusicButton(button,category,index,playAction){
   if(!active)return;
   latestX=e.clientX;latestY=e.clientY;
   const wasHeld=held,wasMoved=moved;cancel();
+    if(wasHeld)suppressClick=true;
   if(!wasHeld)return;
   if(wasMoved){
    const target=document.elementFromPoint(latestX,latestY)?.closest('[data-music-category]');
@@ -78,7 +89,7 @@ function attachMusicButton(button,category,index,playAction){
  });
  button.addEventListener('pointercancel',cancel);
  button.addEventListener('contextmenu',e=>e.preventDefault());
- button.addEventListener('click',e=>{if(held||moved){e.preventDefault();held=false;moved=false;return}if(moveMode[category]){selectMove(category,index);return}playAction()});
+ button.addEventListener('click',e=>{if(suppressClick||held||moved){e.preventDefault();suppressClick=false;held=false;moved=false;return}if(moveMode[category]){selectMove(category,index);return}playAction()});
 }
 async function deleteMusic(category,index){
  const current=category==='jingles'?files:category==='pause'?pauseFiles:sticoFiles;
